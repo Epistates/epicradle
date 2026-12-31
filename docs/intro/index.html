@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>epiCradle • Your AI coding assistant</title>
+  <meta name="viewport" content="width=1920,height=1080">
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/gsap.min.js" crossorigin="anonymous" integrity="sha384-3vCAhD+a3BOliP3QqjQINn6ZWiZxoqu0WFxX5ZQZgqekDZuSb1mJBrrLMmu94H8f"></script>
+  <script src="sculpture.js"></script>
+  <style>
+    @font-face { font-family: Space; src: url('assets/space-grotesk.woff2'); font-weight: 300 700; }
+    @font-face { font-family: Code; src: url('assets/jetbrains-mono.woff2'); font-weight: 100 800; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html,body,#film { width: 1920px; height: 1080px; overflow: hidden; }
+    #film {
+      --night: #070d13;
+      --light: #edf3fa;
+      --mint: #6ee5bf;
+      --lilac: #bcadff;
+      --amber: #ffc47c;
+      --mono: Code, monospace;
+      position: relative;
+      font: 600 48px/1 Space, sans-serif;
+      letter-spacing: -.055em;
+      background: var(--night);
+      color: var(--light);
+    }
+    .clip,.scene,.full { position: absolute; inset: 0; }
+    .scene { overflow: hidden; background: var(--night); }
+    .center { display: flex; align-items: center; justify-content: center; }
+    .mono { font-family: var(--mono); font-weight: 500; letter-spacing: -.045em; }
+    .mint { color: var(--mint); }
+    .mark { width: 1em; height: 1em; color: var(--mint); flex-shrink: 0; }
+    .feature-top {
+      position: absolute; left: 112px; top: 96px; right: 112px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .feature-title { font-size: 117px; font-weight: 700; letter-spacing: -.074em; }
+    .feature-command { font: 500 46px/1 var(--mono); letter-spacing: -.04em; color: var(--mint); }
+    .wordmark { font-weight: 700; letter-spacing: -.066em; display: flex; align-items: center; gap: .155em; }
+    .wordmark .mark { font-size: 1.21em; position: relative; top: .045em; }
+    .wordmark-prefix { color: var(--mint); font-weight: 560; }
+    .glyph { display: inline-block; white-space: pre; width: .6em; letter-spacing: 0; }
+    .cursor { display: inline-block; height: 1.04em; width: .47em; vertical-align: -.12em; background: currentColor; }
+  </style>
+</head>
+<body>
+  <main id="film" data-composition-id="main" data-width="1920" data-height="1080" data-start="0" data-duration="37" data-fps="30">
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+      <symbol id="epicradle-mark" viewBox="0 0 38 38">
+        <path d="M4 12Q19 43 34 12M10 7Q19 26 28 7" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/>
+      </symbol>
+    </svg>
+    <div id="identity" class="clip" data-composition-id="identity" data-composition-src="compositions/identity.html"
+         data-start="0" data-duration="2.6" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+    <div id="models" class="clip" data-composition-id="models" data-composition-src="compositions/models.html"
+         data-start="2.6" data-duration="6.5" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+    <div id="voice" class="clip" data-composition-id="voice" data-composition-src="compositions/voice.html"
+         data-start="9.1" data-duration="3.5" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+    <div id="workers" class="clip" data-composition-id="workers" data-composition-src="compositions/workers.html"
+         data-start="12.6" data-duration="2" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+    <div id="decision" class="clip" data-composition-id="decision" data-composition-src="compositions/decision.html"
+         data-start="14.6" data-duration="3" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+    <div id="rewind" class="clip" data-composition-id="rewind" data-composition-src="compositions/rewind.html"
+         data-start="17.6" data-duration="2.5" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+    <div id="reel" class="clip" data-composition-id="reel" data-composition-src="compositions/reel.html"
+         data-start="20.1" data-duration="13.4" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+    <div id="launch" class="clip" data-composition-id="launch" data-composition-src="compositions/launch.html"
+         data-start="33.5" data-duration="3.5" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+    <audio id="score" src="assets/soundtrack.m4a" data-start="0" data-duration="37" data-track-index="0"></audio>
+  </main>
+  <script>
+    window.__timelines = window.__timelines || {};
+    window.__timelines.main = gsap.timeline({paused: true});
+  </script>
+</body>
+</html>

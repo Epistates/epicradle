@@ -1,0 +1,62 @@
+[package]
+name = "epicradle-runtime"
+description = "Agent sessions, streaming model providers and workspace tools for epiCradle"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+standby.workspace = true
+base64.workspace = true
+blake3.workspace = true
+bytes.workspace = true
+connectllm.workspace = true
+ctx-compactors.workspace = true
+ctx-core.workspace = true
+epicradle-codeintel.workspace = true
+epicradle-evolve.workspace = true
+epicradle-harness.workspace = true
+epicradle-mcp.workspace = true
+epicradle-policy.workspace = true
+epicradle-sandbox.workspace = true
+epicradle-storage.workspace = true
+epicradle-swarm.workspace = true
+epicradle-tasks.workspace = true
+epicradle-types.workspace = true
+croner.workspace = true
+eventsource-stream2.workspace = true
+futures.workspace = true
+grep-regex.workspace = true
+grep-searcher.workspace = true
+hmac.workspace = true
+globset.workspace = true
+ignore.workspace = true
+jiff.workspace = true
+getrandom.workspace = true
+rayon.workspace = true
+regex.workspace = true
+rustix = { version = "1", features = ["fs", "process"] }
+reqwest.workspace = true
+rusqlite.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+similar.workspace = true
+subtle.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+tokio-stream.workspace = true
+tokio-util.workspace = true
+socket2.workspace = true
+tracing.workspace = true
+tempfile.workspace = true
+
+[dev-dependencies]
+pretty_assertions.workspace = true
+
+[target.'cfg(unix)'.dev-dependencies]
+nix = { version = "0.32", default-features = false, features = ["fs", "resource", "socket"] }

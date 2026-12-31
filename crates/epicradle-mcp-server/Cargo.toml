@@ -1,0 +1,36 @@
+[package]
+name = "epicradle-mcp-server"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "epiCradle as an MCP server: an external agent controls epiCradle through the same policy, approval and taint gates as the in-process model."
+
+[lints]
+workspace = true
+
+[dependencies]
+blake3.workspace = true
+epicradle-policy.workspace = true
+epicradle-runtime.workspace = true
+epicradle-types.workspace = true
+jiff.workspace = true
+getrandom.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+subtle.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+tokio-util.workspace = true
+tracing.workspace = true
+turbomcp-core.workspace = true
+turbomcp-protocol.workspace = true
+turbomcp-server.workspace = true
+turbomcp-service.workspace = true
+turbomcp-transport-http = { workspace = true, features = ["http-server"] }
+
+[dev-dependencies]
+epicradle-harness.workspace = true
+epicradle-mcp.workspace = true
+epicradle-storage.workspace = true
+tempfile.workspace = true

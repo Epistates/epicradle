@@ -1,0 +1,273 @@
+name: epiCradle CI
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_PROFILE_DEV_DEBUG: 0
+  CARGO_INCREMENTAL: 0
+
+jobs:
+  verify:
+    name: ${{ matrix.os }} (Clippy + Workspace Tests + Docs + Enterprise Eval)
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
+        with:
+          components: clippy, rustfmt
+
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+
+      - name: Install Linux sandbox and keyring dependencies
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y bubblewrap libdbus-1-dev dbus-x11 gnome-keyring
+
+      - name: Keep private planning files out of the source tree
+        run: |
+          if git ls-files -- ':(glob)**/.strategy/**' ':(glob)**/.stategy/**' | grep .; then
+            echo "Internal documents must stay untracked."
+            exit 1
+          fi
+
+      - name: Verify dependency sources and license texts
+        run: python3 scripts/package.py --check-notices
+
+      - name: Check formatting and capability inventory
+        run: |
+          cargo fmt --all -- --check
+          cargo run --locked -p epicradle-runtime --example capabilities | diff -u docs/CAPABILITIES.md -
+
+      - name: Lint workspace with pedantic Clippy
+        run: cargo clippy --workspace --all-targets --locked -- -D warnings
+
+      - name: Verify TUI mode switching in a pseudo-terminal
+        run: |
+          cargo build --locked -p epicradle
+          python3 crates/epicradle/tests/terminal_modes.py target/debug/epicradle
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          version: 12.31.0
+      - name: Verify dashboard against the local server
+        working-directory: crates/epicradle-web
+        run: |
+          pnpm install --ignore-scripts --frozen-lockfile
+          node tests/dashboard.cjs ../../target/debug/epicradle
+
+      - name: Exercise desktop and mobile keyboard workflows in Chromium
+        if: runner.os == 'Linux'
+        working-directory: crates/epicradle-web
+        run: |
+          node node_modules/playwright-core/cli.js install --with-deps --only-shell chromium
+          node tests/dashboard.cjs ../../target/debug/epicradle --browser
+
+      - name: Run workspace tests
+        if: success() || failure()
+        run: cargo test --workspace --locked --no-fail-fast
+
+      - name: Restore and rotate a disposable keyring entry
+        if: always() && !cancelled() && runner.os == 'Linux'
+        run: |
+          export CARGO_HOME="${CARGO_HOME:-$HOME/.cargo}"
+          export RUSTUP_HOME="${RUSTUP_HOME:-$HOME/.rustup}"
+          HOME="$(mktemp -d)"
+          export HOME
+          mkdir -p "$HOME/.cache"
+          timeout 5m dbus-run-session -- sh -ec '
+            printf "%s" "disposable" | gnome-keyring-daemon --unlock --components=secrets
+            cargo test --locked -p epicradle-storage --test real_keyring -- --ignored
+          '
+
+      - name: Install Just for the real task adapter test
+        if: success() || failure()
+        run: cargo install just --locked --version 1.60.0
+
+      - name: Verify native isolation, Just and authenticated HTTP MCP
+        if: success() || failure()
+        run: python3 scripts/native.py --hosted
+
+      - name: Build workspace API documentation
+        if: success() || failure()
+        env:
+          RUSTDOCFLAGS: -D warnings
+        run: cargo doc --workspace --no-deps --locked
+
+      - name: Run epiCradle Enterprise Eval gates
+        if: success() || failure()
+        run: cargo run --locked -p epicradle -- eval --json
+
+  minimum:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@4c1076c8ca0c844a9e464ff36e47574445b0b40a # 1.101.0
+      - run: cargo check --workspace --locked
+
+  advisories:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
+      - run: cargo install cargo-audit --locked --version 0.23.0
+      - run: cargo audit --deny yanked
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          version: 12.31.0
+      - name: Audit dashboard test dependencies
+        working-directory: crates/epicradle-web
+        run: pnpm audit
+
+  package:
+    needs: [verify, minimum, advisories, voice]
+    if: github.event_name != 'pull_request'
+    name: Package ${{ matrix.os }}
+    environment: ${{ github.event_name == 'push' && github.ref_type == 'tag' && startsWith(matrix.os, 'macos-') && 'macos-release' || 'build' }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-22.04, ubuntu-22.04-arm, macos-15, macos-15-intel]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libdbus-1-dev bubblewrap
+      - run: cargo build --release --locked -p epicradle
+      - name: Check release tag and license texts before signing
+        if: github.ref_type == 'tag'
+        run: python3 scripts/package.py --check-notices
+      - name: Sign and notarize the macOS release
+        if: runner.os == 'macOS' && github.event_name == 'push' && github.ref_type == 'tag'
+        timeout-minutes: 40
+        env:
+          APPLE_CERTIFICATE_BASE64: ${{ secrets.APPLE_CERTIFICATE_BASE64 }}
+          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+          APPLE_DEVELOPER_ID: ${{ secrets.APPLE_DEVELOPER_ID }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_ID_PASSWORD: ${{ secrets.APPLE_ID_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: python3 -I scripts/sign_macos.py
+      - name: Verify native isolation with the extracted release binary
+        run: python3 scripts/package.py --require-sandbox --output-dir dist/release
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: epicradle-${{ matrix.os }}
+          path: dist/release/*
+          if-no-files-found: error
+
+  draft:
+    if: github.event_name == 'push' && github.ref_type == 'tag'
+    needs: package
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: docs/releases
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: epicradle-*
+          merge-multiple: true
+          path: dist
+      - name: Verify all archives and create an unpublished release
+        working-directory: dist
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          notes="../docs/releases/$TAG.md"
+          test -s "$notes"
+          assets=()
+          for host in {aarch64,x86_64}-{apple-darwin,unknown-linux-gnu}; do
+            archive="epicradle-$TAG-$host.tar.gz"
+            test -s "$archive"
+            sha256sum "$archive" | diff -u "$archive.sha256" -
+            assets+=("$archive" "$archive.sha256")
+          done
+          gh release create "$TAG" --verify-tag --draft --notes-file "$notes" --title "epiCradle $TAG" "${assets[@]}"
+
+  voice:
+    name: Local speech (${{ matrix.feature }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            feature: voice-onnx
+            recognizer: onnx-community/cohere-transcribe-2.0-nano-ONNX
+            synthesizer: onnx-community/Kokoro-82M-v1.0-ONNX
+          - os: macos-latest
+            feature: voice-mlx
+            recognizer: CohereLabs/cohere-transcribe-2.0-nano
+            synthesizer: hexgrad/Kokoro-82M
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          key: ${{ matrix.feature }}
+      - name: Install ALSA and ONNX Runtime
+        if: runner.os == 'Linux'
+        working-directory: ${{ runner.temp }}
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libasound2-dev alsa-utils libdbus-1-dev
+          archive=onnxruntime-linux-x64-1.32.0.tgz
+          curl -fsSL "https://github.com/microsoft/onnxruntime/releases/download/v1.32.0/$archive" -o "$archive"
+          echo "bb169b7e374731730d2ae406fb39de7be4b315f413a9132efe896261c31bb503  $archive" | sha256sum -c -
+          tar -xzf "$archive"
+          lib="$PWD/${archive%.tgz}/lib"
+          {
+            echo "ORT_LIB_PATH=$lib"
+            echo "ORT_PREFER_DYNAMIC_LINK=1"
+            echo "LD_LIBRARY_PATH=$lib"
+          } >> "$GITHUB_ENV"
+      - name: Test voice worker and list models with an empty cache
+        env:
+          HF_HOME: ${{ runner.temp }}/empty-hub
+        run: |
+          cargo test --locked -p epicradle-tui --features ${{ matrix.feature }} --lib runner::voice
+          cargo run --locked -p epicradle --features ${{ matrix.feature }} -- voice models | tee models.txt
+          grep -Fx 'STT · not installed · ${{ matrix.recognizer }}' models.txt
+          grep -Fx 'TTS · not installed · ${{ matrix.synthesizer }}' models.txt
+      - name: Check CUDA feature without GPU hardware
+        if: runner.os == 'Linux'
+        run: cargo check --locked -p epicradle --features voice-cuda

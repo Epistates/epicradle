@@ -1,0 +1,56 @@
+[package]
+name = "epicradle"
+description = "epiCradle coding assistant for the terminal with local and hosted models, tool approvals and session replay"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "epicradle"
+path = "src/main.rs"
+
+[lints]
+workspace = true
+
+[features]
+default = []
+local-voice = ["epicradle-tui/local-voice"]
+voice-metal = ["local-voice", "epicradle-tui/voice-metal"]
+voice-mlx = ["local-voice", "epicradle-tui/voice-mlx"]
+voice-onnx = ["local-voice", "epicradle-tui/voice-onnx"]
+voice-cuda = ["local-voice", "epicradle-tui/voice-cuda"]
+
+[dependencies]
+base64.workspace = true
+reqwest.workspace = true
+rustix = { version = "1", features = ["termios"] }
+connectllm = { workspace = true, features = ["openai-native"] }
+clap.workspace = true
+color-eyre.workspace = true
+epicradle-codeintel.workspace = true
+epicradle-evolve.workspace = true
+epicradle-harness.workspace = true
+epicradle-mcp.workspace = true
+epicradle-plugin.workspace = true
+epicradle-policy.workspace = true
+epicradle-runtime.workspace = true
+epicradle-sandbox.workspace = true
+epicradle-storage.workspace = true
+epicradle-swarm.workspace = true
+epicradle-tui.workspace = true
+epicradle-types.workspace = true
+epicradle-web.workspace = true
+directories.workspace = true
+jiff.workspace = true
+jsonschema.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tempfile.workspace = true
+tokio.workspace = true
+tokio-util.workspace = true
+tracing-subscriber.workspace = true
+
+[dev-dependencies]
+futures.workspace = true
+tokio-tungstenite.workspace = true

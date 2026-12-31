@@ -1,0 +1,24 @@
+[package]
+name = "epicradle-evolve"
+description = "Harness improvement proposals, evaluation and session lessons for epiCradle"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+epicradle-harness.workspace = true
+epicradle-types.workspace = true
+jiff.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+similar.workspace = true
+thiserror.workspace = true
+ulid.workspace = true
+
+[dev-dependencies]
+pretty_assertions.workspace = true
+tempfile.workspace = true

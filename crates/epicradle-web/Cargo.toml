@@ -1,0 +1,39 @@
+[package]
+name = "epicradle-web"
+description = "Embedded dashboard and live session API for epiCradle"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+axum.workspace = true
+base64.workspace = true
+blake3.workspace = true
+epicradle-policy.workspace = true
+epicradle-runtime.workspace = true
+epicradle-sandbox.workspace = true
+epicradle-storage.workspace = true
+epicradle-swarm.workspace = true
+epicradle-types.workspace = true
+futures.workspace = true
+jiff.workspace = true
+percent-encoding = "2.3.2"
+getrandom.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+subtle.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+tokio-util.workspace = true
+tracing.workspace = true
+ulid.workspace = true
+
+[dev-dependencies]
+epicradle-harness.workspace = true
+pretty_assertions.workspace = true
+tempfile.workspace = true
+tokio-tungstenite.workspace = true

@@ -1,0 +1,157 @@
+<template>
+  <style>
+    #models-scene { background: radial-gradient(ellipse at 62% 64%, #103331, #091621 58%, var(--night)); }
+    #models-glow { background: radial-gradient(ellipse at 80% 50%, #282243, transparent 72%); }
+    #models-head { position: relative; flex: 1; height: 142px; line-height: 1.14; }
+    #models-head span { position: absolute; inset: 0; }
+    #routes { position: absolute; top: 295px; left: 112px; right: 112px; }
+    .route { height: 218px; display: grid; grid-template-columns: 600px 208px 1fr; align-items: center; }
+    .route + .route { border-top: 2px solid #a4e3eb29; }
+    .route svg { fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+    .route-role, .route-provider { display: flex; align-items: center; gap: 35px; }
+    .route-role { font-size: 80px; }
+    .route-role svg { width: 74px; height: 74px; color: #bdd0dd; }
+    .route-wire { position: relative; height: 4px; background: #6ee5bf43; color: var(--mint); }
+    .route-wire::before, .route-wire::after { content: ""; position: absolute; }
+    .route-wire::before { background: currentColor; width: 12px; height: 12px; top: -4px; border-radius: 50%; }
+    .route-wire::after { right: 0; top: -9px; width: 18px; height: 18px; border: solid currentColor; border-width: 4px 4px 0 0; transform: rotate(45deg); }
+    .route-pulse { position: absolute; height: 4px; width: 92px; right: 0; background: linear-gradient(90deg, transparent, currentColor); box-shadow: 12px 0 23px currentColor; }
+    .route-slot {
+      position: relative; margin-left: 56px; height: 144px; color: var(--mint);
+      border: 2px solid #b3dbe333; background: #09121b73; border-radius: 28px;
+    }
+    .route-target { position: absolute; inset: 0 64px 0 32px; display: flex; justify-content: space-between; align-items: center; }
+    .route-model { font-size: 74px; font-weight: 700; letter-spacing: -.055em; }
+    .route-provider { font-size: 43px; gap: 14px; width: 300px; }
+    .route-provider svg { width: 50px; height: 50px; flex-shrink: 0; }
+    .route-select { position: absolute; width: 36px; right: 18px; top: 52px; }
+    #models-pointer { position: absolute; width: 68px; height: 84px; transform-origin: 4px 4px; }
+  </style>
+  <section id="models-scene" class="scene" data-composition-id="models" data-width="1920" data-height="1080">
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+      <symbol id="route-chip" viewBox="0 0 48 48">
+        <rect x="8" y="8" width="32" height="32" rx="6"/><path d="M17 17H31V31H17ZM17 2V8M31 2V8M17 40V46M31 40V46M2 17H8M2 31H8M40 17H46M40 31H46"/>
+      </symbol>
+      <symbol id="route-cloud" viewBox="0 0 48 48">
+        <path d="M12 37a9 9 0 0 1-1-18 13 13 0 0 1 25-1 9.5 9.5 0 0 1 0 19Z"/>
+      </symbol>
+    </svg>
+    <div class="full" id="models-glow"></div>
+    <div class="feature-top">
+      <h1 id="models-head" class="feature-title">
+        <span id="models-local">Run every agent locally.</span>
+        <span id="models-mix">Mix providers by role.</span>
+      </h1>
+      <span class="feature-command">/model</span>
+    </div>
+    <div id="routes">
+      <div class="route">
+        <div class="route-role"><svg viewBox="0 0 48 48"><path d="M6 33H18V45H6ZM30 33H42V45H30ZM18 3H30V15H18ZM24 15V24M12 33V24H36V33"/></svg>Orchestrator</div>
+        <div class="route-wire"><div class="route-pulse"></div></div>
+        <div class="route-slot">
+          <div class="route-target">
+            <span class="route-model">Llama</span>
+            <span class="route-provider mono"><svg viewBox="0 0 48 48"><use href="#route-chip"/></svg><span>Local</span></span>
+          </div>
+          <svg class="route-select" viewBox="0 0 32 32"><path d="M6 12l10 10 10-10"/></svg>
+        </div>
+      </div>
+      <div class="route">
+        <div class="route-role"><svg viewBox="0 0 48 48"><path d="M14 11L2 24L14 37M34 11L46 24L34 37M29 5L19 43"/></svg>Coder</div>
+        <div class="route-wire"><div class="route-pulse"></div></div>
+        <div class="route-slot">
+          <div class="route-target">
+            <span class="route-model">Qwen Coder</span>
+            <span class="route-provider mono"><svg viewBox="0 0 48 48"><use href="#route-chip"/></svg><span>Local</span></span>
+          </div>
+          <svg class="route-select" viewBox="0 0 32 32"><path d="M6 12l10 10 10-10"/></svg>
+        </div>
+      </div>
+      <div class="route">
+        <div class="route-role"><svg viewBox="0 0 48 48"><path d="M4 21a17 17 0 1 0 34 0a17 17 0 1 0 -34 0M33 33L45 45M13 21L19 27L29 15"/></svg>Reviewer</div>
+        <div class="route-wire"><div class="route-pulse"></div></div>
+        <div class="route-slot">
+          <div class="route-target">
+            <span class="route-model">Gemma</span>
+            <span class="route-provider mono"><svg viewBox="0 0 48 48"><use href="#route-chip"/></svg><span>Local</span></span>
+          </div>
+          <svg class="route-select" viewBox="0 0 32 32"><path d="M6 12l10 10 10-10"/></svg>
+        </div>
+      </div>
+    </div>
+    <svg id="models-pointer" viewBox="0 0 62 76">
+      <path fill="#fff" stroke="#070d13" stroke-linejoin="round" stroke-width="4" d="M4 4L56 42L33 44L45 66L32 73L20 49L4 65Z"/>
+    </svg>
+  </section>
+  <script>
+    const tl = gsap.timeline({paused: true});
+    tl.fromTo(".route", {opacity: .3, y: 35}, {opacity: 1, y: 0, stagger: .07, duration: .34, ease: "power3.out"}, 0);
+    const providers = {GPT: "OpenAI", Claude: "Anthropic", Gemini: "Google", Grok: "xAI"};
+    // Scene seconds, then Orchestrator, Coder and Reviewer.
+    const teams = [
+      [0, "Llama", "Qwen Coder", "Gemma"],
+      [1.85, "GPT", "Qwen Coder", "Gemma"],
+      [2.5, "GPT", "Claude", "Gemma"],
+      [3.05, "GPT", "Claude", "Gemini"],
+      [3.72, "Llama", "Claude", "Gemini"],
+      [4.15, "Llama", "Claude", "Gemma"],
+      [4.48, "Llama", "Qwen Coder", "Claude"],
+      [4.76, "Gemini", "Qwen Coder", "Claude"],
+      [5, "Gemini", "Grok", "Llama"],
+      [5.2, "Claude", "Qwen Coder", "Llama"],
+      [5.38, "Gemma", "GPT", "Grok"],
+      [5.54, "Claude", "Gemini", "GPT"],
+      [5.69, "GPT", "Qwen Coder", "Claude"]
+    ];
+    const routes = [...document.querySelectorAll(".route")].map((row, i) => ({
+      changes: teams.filter((team, j) => !j || team[i + 1] !== teams[j - 1][i + 1]),
+      slot: row.querySelector(".route-slot"),
+      target: row.querySelector(".route-target"),
+      wire: row.querySelector(".route-wire"),
+      pulse: row.querySelector(".route-pulse"),
+      model: row.querySelector(".route-model"),
+      icon: row.querySelector(".route-provider use"),
+      provider: row.querySelector(".route-provider span")
+    }));
+    function selectTeam(t) {
+      routes.forEach((row, i) => {
+        const change = row.changes.findLast(team => team[0] <= t);
+        const name = change[i + 1];
+        const provider = providers[name];
+        const color = provider ? "#bcadff" : "#6ee5bf";
+        const age = t - change[0];
+        const progress = Math.min(1, age / (change[0] < 3.6 ? .32 : .16));
+        const pulse = 1 - progress;
+        const hover = teams[i + 1][0] - t;
+        const focus = hover > 0 && hover < .2 ? 1 - hover / .2 : pulse;
+        row.model.textContent = name;
+        row.provider.textContent = provider || "Local";
+        row.icon.setAttribute("href", provider ? "#route-cloud" : "#route-chip");
+        row.slot.style.color = row.wire.style.color = color;
+        row.wire.style.backgroundColor = color + "43";
+        row.slot.style.borderColor = color + Math.round(52 + focus * 203).toString(16);
+        row.slot.style.backgroundColor = color + Math.round(10 + focus * 38).toString(16).padStart(2, "0");
+        row.pulse.style.opacity = pulse;
+        row.pulse.style.transform = "translateX(" + (-110 * pulse) + "px)";
+        row.target.style.transform = "translateY(" + (change[0] ? 36 * pulse ** 3 : 0) + "px)";
+        row.target.style.opacity = change[0] ? 1 - .58 * pulse ** 3 : 1;
+      });
+    }
+    selectTeam(0);
+    const picker = { get time() { return 0; }, set time(t) { selectTeam(t); } };
+    tl.fromTo(picker, {time: 0}, {time: 6.5, duration: 6.5, ease: "none"}, 0);
+    tl.to("#models-local", {y: -54, opacity: 0, duration: .18, ease: "power2.in"}, 1.67);
+    tl.fromTo("#models-mix", {y: 54, opacity: 0}, {y: 0, opacity: 1, duration: .29, ease: "power3.out"}, 1.85);
+    tl.fromTo("#models-glow", {opacity: 0}, {opacity: 1, duration: .5}, 1.72);
+    const pointer = "#models-pointer";
+    tl.fromTo(pointer, {x: 1880, y: 661, opacity: 0}, {x: 1768, y: 411, opacity: 1, duration: .55, ease: "power2.out"}, 1.22);
+    tl.to(pointer, {x: 1768, y: 629, duration: .37, ease: "power2.inOut"}, 2);
+    tl.to(pointer, {x: 1768, y: 847, duration: .32, ease: "power2.inOut"}, 2.62);
+    for (const [time] of teams.slice(1, 4)) {
+      tl.to(pointer, {scale: .72, duration: .08, repeat: 1, yoyo: true}, time - .08);
+    }
+    tl.to(pointer, {x: 1870, y: 931, opacity: 0, duration: .29, ease: "power2.in"}, 3.25);
+    tl.to(".route", {y: -56, opacity: 0, stagger: .03, duration: .17, ease: "power2.in"}, 6.27);
+    window.__timelines["models"] = tl;
+  </script>
+</template>

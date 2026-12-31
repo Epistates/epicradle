@@ -1,0 +1,21 @@
+[package]
+name = "epicradle-plugin"
+description = "Dependency-light plugin API for epiCradle: traits, registry, capabilities and manifests"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[lints]
+workspace = true
+
+# Deliberately small: no tokio, no cedar, no storage. A third-party plugin crate depends on this
+# one alone.
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+toml = "1.2"
+
+[dev-dependencies]
+tempfile.workspace = true

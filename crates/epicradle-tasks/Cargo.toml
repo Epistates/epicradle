@@ -1,0 +1,21 @@
+[package]
+name = "epicradle-tasks"
+description = "Project task runners for epiCradle: find, list and plan runs of justfile, Taskfile, Makefile and package.json scripts"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[lints]
+workspace = true
+
+# Pure and synchronous on purpose: no tokio, no sandbox, no policy. A runner adapter says what
+# command to run and how to read its output; the host decides whether, where and how to run it.
+[dependencies]
+blake3.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true

@@ -1,0 +1,27 @@
+[package]
+name = "epicradle-policy"
+description = "Cedar authorization, repository trust, shell risk analysis and secret redaction for epiCradle"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+blake3.workspace = true
+brush-parser.workspace = true
+cedar-policy.workspace = true
+epicradle-types.workspace = true
+ed25519-dalek.workspace = true
+jiff.workspace = true
+getrandom.workspace = true
+regex.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tempfile.workspace = true
+thiserror.workspace = true
+
+[dev-dependencies]
+pretty_assertions.workspace = true

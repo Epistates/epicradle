@@ -1,0 +1,57 @@
+<template>
+  <style>
+    #decision-scene { background: radial-gradient(ellipse at 75% 72%, #192943, var(--night) 76%); }
+    #decision-dialog { position: absolute; top: 365px; left: 112px; width: 930px; border: 3px solid var(--amber); padding: 73px 52px 65px; background: #101821; }
+    #decision-label { position: absolute; top: -25px; left: 37px; background: #101821; color: var(--amber); font-size: 44px; padding: 0 16px; }
+    #decision-file { font-size: 65px; }
+    #decision-file b { font-weight: 600; color: var(--light); }
+    #decision-diff { font-size: 46px; color: var(--mint); margin-top: 43px; }
+    #decision-buttons { display: flex; gap: 32px; margin-top: 65px; font-size: 43px; }
+    #decision-buttons span { padding: 26px; display: inline-block; background: #23303f; }
+    #decision-once { color: var(--mint); font-weight: 700; }
+    #decision-pointer { position: absolute; left: 0; top: 0; width: 68px; height: 84px; }
+    #decision-theme { position: absolute; top: 312px; left: 1187px; width: 584px; height: 552px; border-radius: 40px; color: #132337; background-color: #ebf4fa; border: 3px solid #9faec8; }
+    #decision-theme svg { position: absolute; width: 294px; height: 294px; top: 68px; left: 143px; }
+    #decision-switch { position: absolute; width: 190px; height: 88px; top: 399px; left: 195px; background-color: #a1b3c4; border-radius: 45px; }
+    #decision-knob { margin: 9px; width: 70px; height: 70px; border-radius: 50%; background: #fff; }
+  </style>
+  <section id="decision-scene" class="scene" data-composition-id="decision" data-width="1920" data-height="1080">
+    <div class="feature-top"><h1 class="feature-title">You approve the edits.</h1><span class="feature-command">/ask</span></div>
+    <div id="decision-dialog" class="mono">
+      <div id="decision-label">Approval needed</div>
+      <div id="decision-file">Edit <b>theme.css</b></div>
+      <div id="decision-diff">+ color-scheme: dark;</div>
+      <div id="decision-buttons"><span id="decision-once">[a] Allow once</span><span>[d] Deny</span></div>
+    </div>
+    <div id="decision-theme">
+      <svg id="decision-sun" viewBox="0 0 200 200" fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round">
+        <circle cx="100" cy="100" r="46"/>
+        <path d="M100 10V30M100 170V190M10 100H30M170 100H190M36 36L50 50M150 150L164 164M36 164L50 150M150 50L164 36"/>
+      </svg>
+      <svg id="decision-moon" viewBox="0 0 200 200" fill="none" stroke="#bcadff" stroke-width="8" stroke-linejoin="round">
+        <path d="M82 23C15 32 0 123 51 161C94 196 160 171 177 117C117 144 59 85 82 23Z"/>
+        <path d="M140 20Q143 49 169 52Q143 55 140 84Q137 55 111 52Q137 49 140 20Z" fill="#bcadff" stroke-width="3"/>
+      </svg>
+      <div id="decision-switch"><div id="decision-knob"></div></div>
+    </div>
+    <svg id="decision-pointer" viewBox="0 0 62 76">
+      <path fill="#fff" stroke="#070d13" stroke-linejoin="round" stroke-width="4" d="M4 4L56 42L33 44L45 66L32 73L20 49L4 65Z"/>
+    </svg>
+  </section>
+  <script>
+    const tl = gsap.timeline({paused: true});
+    tl.fromTo("#decision-dialog", {y: 70, opacity: 0}, {y: 0, opacity: 1, duration: .4, ease: "power3.out"}, 0);
+    tl.fromTo("#decision-theme", {scale: .85}, {scale: 1, duration: .45, ease: "power3.out"}, 0);
+    tl.fromTo("#decision-pointer", {x: 966, y: 840, opacity: 0}, {x: 513, y: 714, opacity: 1, duration: .86, ease: "power2.inOut"}, .43);
+    tl.to("#decision-once", {backgroundColor: "#6ee5bf", color: "#081418", duration: .14}, 1.24);
+    tl.to(["#decision-pointer","#decision-once"], {scale: .93, duration: .1, repeat: 1, yoyo: true}, 1.4);
+    tl.to("#decision-theme", {backgroundColor: "#0b1021", borderColor: "#727a9f", duration: .32}, 1.51);
+    tl.to("#decision-switch", {backgroundColor: "#6ee5bf", duration: .24}, 1.51);
+    tl.to("#decision-knob", {x: 102, backgroundColor: "#0b1021", duration: .36, ease: "power3.inOut"}, 1.51);
+    tl.to("#decision-sun", {scale: .45, rotation: 60, opacity: 0, duration: .24}, 1.51);
+    tl.fromTo("#decision-moon", {scale: .4, rotation: -60, opacity: 0}, {scale: 1, rotation: 0, opacity: 1, duration: .43, ease: "back.out(1.6)"}, 1.65);
+    tl.to("#decision-pointer", {opacity: 0, duration: .2}, 1.7);
+    tl.to("#decision-theme", {scale: 1.05, duration: .64, ease: "power1.inOut"}, 2.31);
+    window.__timelines["decision"] = tl;
+  </script>
+</template>

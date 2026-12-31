@@ -1,0 +1,27 @@
+<template>
+  <style>
+    #identity-title { flex-direction: column; }
+    #identity-title .wordmark { font-size: 216px; }
+    #identity-sub { font-size: 66px; letter-spacing: -.042em; font-weight: 500; margin-top: 48px; }
+    #identity-shade { background: radial-gradient(ellipse 960px 410px at 50% 52%, #060e14 22%, #070d13c4 60%, transparent 100%); }
+  </style>
+  <section id="identity-scene" class="scene" data-composition-id="identity" data-width="1920" data-height="1080">
+    <canvas id="identity-ring" class="full" width="1920" height="1080" data-layout-allow-overflow></canvas>
+    <div class="full" id="identity-shade"></div>
+    <div class="full center" id="identity-title">
+      <div class="wordmark" role="img" aria-label="epiCradle"><svg class="mark" viewBox="0 0 38 38"><use href="#epicradle-mark"/></svg><span><span class="wordmark-prefix">epi</span>Cradle</span></div>
+      <div id="identity-sub">An AI coding assistant for your terminal.</div>
+    </div>
+  </section>
+  <script>
+    const tl = gsap.timeline({paused: true});
+    window.epicradleSculpture(document.querySelector("#identity-ring"), tl, 2.6, t => ({
+      x: 960, y: 540, scale: 2.62 + .52 * Math.exp(-3*t) + .11*t,
+      yaw: .27 + .111*t, pitch: .4 - .1*t, roll: -1.14 - .24*t, light: 1.2 + t*.43
+    }));
+    tl.fromTo("#identity-title .wordmark", {scale: 1.09}, {scale: 1, duration: .55, ease: "expo.out"}, 0);
+    tl.fromTo("#identity-sub", {y: 14}, {y: 0, duration: .67, ease: "power3.out"}, 0);
+    tl.to("#identity-title", {opacity: 0, y: -118, duration: .24, ease: "power3.in"}, 2.36);
+    window.__timelines["identity"] = tl;
+  </script>
+</template>

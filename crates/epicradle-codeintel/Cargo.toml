@@ -1,0 +1,31 @@
+[package]
+name = "epicradle-codeintel"
+description = "Symbol extraction, code graphs, repository maps and diagnostics for epiCradle"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+connectllm.workspace = true
+epicradle-sandbox.workspace = true
+epicradle-types.workspace = true
+ignore.workspace = true
+sem-core.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+tree-sitter.workspace = true
+tree-sitter-go.workspace = true
+tree-sitter-java.workspace = true
+tree-sitter-python.workspace = true
+tree-sitter-rust.workspace = true
+tree-sitter-typescript.workspace = true
+
+[dev-dependencies]
+pretty_assertions.workspace = true
+tempfile.workspace = true

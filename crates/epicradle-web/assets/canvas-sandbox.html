@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>epiCradle Living Canvas</title>
+  <style>
+    :root {
+      --bg: #0c0f16;
+      --panel: #131823;
+      --panel-2: #1a2130;
+      --border: #273146;
+      --text: #e8edf7;
+      --muted: #93a1bc;
+      --accent: #5ba4ff;
+      --ok: #3cd070;
+      --warn: #f5b942;
+      --err: #ff6b6b;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 13.5px;
+      line-height: 1.5;
+    }
+    #epicradle-root {
+      padding: 16px;
+      min-height: 100vh;
+    }
+    .mono { font-family: var(--mono); }
+    .muted { color: var(--muted); }
+    .epicradle-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+    }
+    .epicradle-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+    .epicradle-kpi-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+    }
+    .epicradle-kpi {
+      font-size: 24px;
+      font-weight: 700;
+      margin-top: 4px;
+    }
+    .epicradle-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+    }
+    .epicradle-badge.ok { color: var(--ok); border-color: rgba(60, 208, 112, 0.35); }
+    .epicradle-badge.warn { color: var(--warn); border-color: rgba(245, 185, 66, 0.35); }
+    .epicradle-badge.err { color: var(--err); border-color: rgba(255, 107, 107, 0.35); }
+    .epicradle-badge.accent { color: var(--accent); border-color: rgba(91, 164, 255, 0.35); }
+    .epicradle-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+    }
+    .epicradle-table th, .epicradle-table td {
+      text-align: left;
+      padding: 7px 9px;
+      border-bottom: 1px solid var(--border);
+    }
+    .epicradle-table th {
+      color: var(--muted);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .epicradle-bar {
+      width: 100%;
+      height: 8px;
+      background: var(--panel-2);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    .epicradle-bar > span {
+      display: block;
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--ok));
+    }
+    .epicradle-btn {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .epicradle-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .epicradle-btn.primary {
+      background: rgba(91, 164, 255, 0.16);
+      border-color: rgba(91, 164, 255, 0.5);
+      color: #a9d0ff;
+    }
+  </style>
+</head>
+<body>
+  <div id="epicradle-root"></div>
+  <script>
+    (function () {
+      let channelId = '';
+      const listeners = new Map();
+      const actionCallbacks = new Map();
+      let actionSeq = 1;
+
+      function notifyTopic(topic, payload) {
+        const set = listeners.get(topic);
+        if (!set) return;
+        set.forEach((fn) => {
+          try {
+            fn(payload, epicradle.state, epicradle.data);
+          } catch (err) {
+            reportError(err && err.message ? err.message : String(err));
+          }
+        });
+      }
+
+      function dispatchAll() {
+        notifyTopic('data', epicradle.data);
+        const st = epicradle.state || {};
+        ['board', 'bots', 'projects', 'schedules', 'signals', 'todos'].forEach((t) => {
+          if (Object.prototype.hasOwnProperty.call(st, t)) {
+            notifyTopic(t, st[t]);
+          }
+        });
+        notifyTopic('*', st);
+      }
+
+      function reportError(message) {
+        try {
+          window.parent.postMessage({
+            type: 'epicradle:canvas_error',
+            channelId,
+            message: String(message || 'Canvas script error'),
+          }, '*');
+        } catch (_) {}
+      }
+
+      window.addEventListener('error', (ev) => {
+        reportError(ev && ev.message ? ev.message : 'Uncaught script error');
+      });
+      window.addEventListener('unhandledrejection', (ev) => {
+        const reason = ev && ev.reason;
+        reportError(reason && reason.message ? reason.message : String(reason || 'Unhandled promise rejection'));
+      });
+
+      const epicradle = {
+        data: {},
+        state: {},
+        subscribe(topic, fn) {
+          if (typeof fn !== 'function') return () => {};
+          const key = String(topic || '*');
+          if (!listeners.has(key)) listeners.set(key, new Set());
+          listeners.get(key).add(fn);
+          if (key === 'data') {
+            try { fn(epicradle.data, epicradle.state, epicradle.data); } catch (e) { reportError(e.message); }
+          } else if (key === '*') {
+            try { fn(epicradle.state, epicradle.state, epicradle.data); } catch (e) { reportError(e.message); }
+          } else if (epicradle.state && Object.prototype.hasOwnProperty.call(epicradle.state, key)) {
+            try { fn(epicradle.state[key], epicradle.state, epicradle.data); } catch (e) { reportError(e.message); }
+          }
+          return () => {
+            const set = listeners.get(key);
+            if (set) set.delete(fn);
+          };
+        },
+        act(action, payload) {
+          const requestId = 'act-' + (actionSeq++);
+          const userActivated = Boolean(navigator.userActivation && navigator.userActivation.isActive);
+          return new Promise((resolve, reject) => {
+            actionCallbacks.set(requestId, { resolve, reject });
+            window.parent.postMessage({
+              type: 'epicradle:action',
+              channelId,
+              requestId,
+              userActivated,
+              action: String(action || ''),
+              payload: payload || {},
+            }, '*');
+          });
+        },
+        escape(value) {
+          return String(value == null ? '' : value)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+        },
+        sparkline(values, opts) {
+          const arr = Array.isArray(values)
+            ? values.map((v) => Number(v)).filter((n) => Number.isFinite(n))
+            : [];
+          const w = Number((opts && opts.width) || 140);
+          const h = Number((opts && opts.height) || 34);
+          const stroke = String((opts && opts.color) || 'var(--accent)');
+          if (!arr.length) {
+            return '<svg width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '"></svg>';
+          }
+          const min = Math.min.apply(null, arr);
+          const max = Math.max.apply(null, arr);
+          const span = max - min || 1;
+          const pts = arr.map((v, i) => {
+            const x = arr.length === 1 ? w / 2 : (i / (arr.length - 1)) * (w - 4) + 2;
+            const y = h - 4 - ((v - min) / span) * (h - 8);
+            return x.toFixed(1) + ',' + y.toFixed(1);
+          }).join(' ');
+          return '<svg width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '" fill="none">'
+            + '<polyline stroke="' + stroke + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" points="' + pts + '"/>'
+            + '</svg>';
+        },
+      };
+
+      window.epicradle = epicradle;
+
+      function mountHtml(html) {
+        const root = document.getElementById('epicradle-root');
+        listeners.clear();
+        root.innerHTML = String(html || '');
+        const scripts = Array.from(root.querySelectorAll('script'));
+        for (const oldScript of scripts) {
+          const next = document.createElement('script');
+          for (const attr of Array.from(oldScript.attributes)) {
+            if (!attr.name.toLowerCase().startsWith('src')) {
+              next.setAttribute(attr.name, attr.value);
+            }
+          }
+          next.textContent = oldScript.textContent || '';
+          oldScript.replaceWith(next);
+        }
+      }
+
+      window.addEventListener('message', (ev) => {
+        if (ev.source !== window.parent) return;
+        const msg = ev.data;
+        if (!msg || typeof msg !== 'object') return;
+        if (msg.type === 'epicradle:render') {
+          channelId = String(msg.channelId || '');
+          epicradle.data = msg.data && typeof msg.data === 'object' ? msg.data : {};
+          epicradle.state = msg.state && typeof msg.state === 'object' ? msg.state : {};
+          try {
+            mountHtml(msg.html || '');
+            dispatchAll();
+          } catch (err) {
+            reportError(err && err.message ? err.message : String(err));
+          }
+        } else if (msg.type === 'epicradle:state') {
+          if (channelId && msg.channelId && msg.channelId !== channelId) return;
+          if (msg.data && typeof msg.data === 'object') epicradle.data = msg.data;
+          if (msg.state && typeof msg.state === 'object') epicradle.state = msg.state;
+          dispatchAll();
+        } else if (msg.type === 'epicradle:action_result') {
+          const cb = actionCallbacks.get(msg.requestId);
+          if (!cb) return;
+          actionCallbacks.delete(msg.requestId);
+          if (msg.ok) cb.resolve(msg.result);
+          else cb.reject(new Error(msg.error || 'Action failed'));
+        }
+      });
+
+      window.parent.postMessage({ type: 'epicradle:ready' }, '*');
+    })();
+  </script>
+</body>
+</html>

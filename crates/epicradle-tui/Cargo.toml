@@ -1,0 +1,51 @@
+[package]
+name = "epicradle-tui"
+description = "Interactive terminal interface for epiCradle with workspace and inline modes"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[lints]
+workspace = true
+
+[features]
+default = []
+local-voice = ["dep:epichord", "dep:cpal", "dep:tempfile"]
+voice-metal = ["local-voice", "epichord/metal"]
+voice-mlx = ["local-voice", "epichord/mlx"]
+voice-onnx = ["local-voice", "epichord/onnx"]
+voice-cuda = ["local-voice", "epichord/cuda"]
+
+[dependencies]
+two-face.workspace = true
+pulldown-cmark.workspace = true
+unicode-segmentation.workspace = true
+unicode-width.workspace = true
+color-eyre.workspace = true
+epicradle-harness.workspace = true
+epicradle-codeintel.workspace = true
+epicradle-evolve.workspace = true
+epicradle-mcp.workspace = true
+epicradle-policy.workspace = true
+epicradle-runtime.workspace = true
+epicradle-storage.workspace = true
+epicradle-swarm.workspace = true
+epicradle-types.workspace = true
+jiff.workspace = true
+ratatui.workspace = true
+ratatui-core.workspace = true
+ratatui-termina.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tokio.workspace = true
+tokio-util.workspace = true
+
+[dev-dependencies]
+pretty_assertions.workspace = true
+tempfile.workspace = true
+
+[target.'cfg(unix)'.dependencies]
+cpal = { version = "0.18.2", optional = true }
+epichord = { workspace = true, optional = true }
+tempfile = { workspace = true, optional = true }

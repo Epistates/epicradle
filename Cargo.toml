@@ -1,0 +1,145 @@
+[workspace]
+resolver = "2"
+members = ["crates/epicradle*"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.101"
+license = "MIT OR Apache-2.0"
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+[workspace.lints.clippy]
+pedantic = { level = "warn", priority = -1 }
+cast_possible_truncation = "allow"
+cast_possible_wrap = "allow"
+cast_precision_loss = "allow"
+cast_sign_loss = "allow"
+missing_errors_doc = "allow"
+missing_panics_doc = "allow"
+module_name_repetitions = "allow"
+must_use_candidate = "allow"
+struct_excessive_bools = "allow"
+too_many_lines = "allow"
+
+# Strict nursery & style hygiene
+format_push_string = "warn"
+implicit_clone = "warn"
+needless_pass_by_ref_mut = "warn"
+or_fun_call = "warn"
+use_self = "warn"
+
+[workspace.dependencies]
+# Internal crates
+epicradle-codeintel = { version = "=0.1.0", path = "crates/epicradle-codeintel" }
+epicradle-evolve = { version = "=0.1.0", path = "crates/epicradle-evolve" }
+epicradle-harness = { version = "=0.1.0", path = "crates/epicradle-harness" }
+epicradle-mcp = { version = "=0.1.0", path = "crates/epicradle-mcp" }
+epicradle-plugin = { version = "=0.1.0", path = "crates/epicradle-plugin" }
+epicradle-policy = { version = "=0.1.0", path = "crates/epicradle-policy" }
+epicradle-runtime = { version = "=0.1.0", path = "crates/epicradle-runtime" }
+epicradle-sandbox = { version = "=0.1.0", path = "crates/epicradle-sandbox" }
+epicradle-storage = { version = "=0.1.0", path = "crates/epicradle-storage" }
+epicradle-swarm = { version = "=0.1.0", path = "crates/epicradle-swarm" }
+epicradle-tasks = { version = "=0.1.0", path = "crates/epicradle-tasks" }
+epicradle-tui = { version = "=0.1.0", path = "crates/epicradle-tui" }
+epicradle-types = { version = "=0.1.0", path = "crates/epicradle-types" }
+epicradle-web = { version = "=0.1.0", path = "crates/epicradle-web" }
+
+# Terminal rendering
+two-face = { version = "0.5.3", default-features = false, features = ["syntect-fancy"] }
+pulldown-cmark = { version = "0.13", default-features = false }
+unicode-segmentation = "1.14"
+unicode-width = "0.2"
+ratatui = { version = "0.30.2", default-features = false, features = ["all-widgets", "termina", "layout-cache", "macros", "underline-color", "serde"] }
+ratatui-core = { version = "0.1.2", features = ["std", "layout-cache", "underline-color", "serde"] }
+ratatui-termina = { version = "0.1.0", features = ["unstable-backend-writer"] }
+
+# Epistates libraries. Keep each library's crates on one release.
+epichord = { version = "=0.2.1", default-features = false }
+standby = "0.3.0"
+turboedit-workspace = "0.5.0"
+connectllm-core = { version = "0.4.2" }
+connectllm = { version = "0.4.2", features = ["bedrock", "vertex"] }
+ctx-core = { package = "compressllm-core", version = "0.4.0" }
+ctx-compactors = { package = "compressllm-compactors", version = "0.4.0", default-features = false }
+
+turbomcp-client = { version = "=4.0.1", default-features = false, features = ["stdio"] }
+turbomcp-core = { version = "=4.0.1", default-features = false }
+turbomcp-protocol = { version = "=4.0.1", default-features = false }
+turbomcp-server = { version = "=4.0.1" }
+turbomcp-service = { version = "=4.0.1", default-features = false, features = ["stdio"] }
+turbomcp-transport-http = { version = "=4.0.1", default-features = false, features = ["http-client"] }
+
+# Async & concurrency
+futures = "0.3"
+tokio = { version = "1", features = ["full"] }
+tokio-stream = "0.1"
+tokio-util = "0.7"
+socket2 = { version = "0.6", features = ["all"] }
+
+# Serialization & core types
+blake3 = "1"
+bytes = "1"
+cedar-policy = "4"
+compact_str = { version = "0.10", features = ["serde"] }
+jiff = { version = "1.1.1", features = ["serde"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1.0.157"
+ulid = { version = "3", features = ["serde"] }
+
+# Errors, CLI & logging
+clap = { version = "4.6", features = ["derive", "env"] }
+color-eyre = "0.6"
+thiserror = "2"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter", "fmt", "json"] }
+
+# Storage & HTTP
+directories = "6"
+eventsource-stream2 = "0.4.0"
+keyring-core = "1.1"
+apple-native-keyring-store = { version = "1", features = ["keychain"] }
+windows-native-keyring-store = "1"
+dbus-secret-service-keyring-store = { version = "1.1", features = ["crypto-rust"] }
+reqwest = { version = "0.13", default-features = false, features = ["rustls", "stream", "json"] }
+rusqlite = { version = "0.44", features = ["bundled"] }
+
+# Cryptography, auth & parsing
+base64 = "0.23"
+brush-parser = "0.5"
+croner = { version = "5", default-features = false, features = ["std", "jiff"] }
+ed25519-dalek = "3"
+hmac = "0.13"
+jsonschema = { version = "0.68", default-features = false }
+getrandom = "0.4"
+rayon = "1.12"
+regex = "1"
+sha2 = "0.11"
+subtle = "2.6"
+
+# Web & WebSocket
+axum = { version = "0.8", default-features = false, features = ["tokio", "http1", "json", "ws", "query"] }
+tokio-tungstenite = "0.30"
+
+# Code search, AST & diffs
+grep-regex = "0.1"
+grep-searcher = "0.1"
+globset = "0.4"
+ignore = "0.4"
+similar = "3"
+tree-sitter = "0.26"
+tree-sitter-go = "0.25"
+tree-sitter-java = "0.23"
+tree-sitter-python = "0.25"
+tree-sitter-rust = "0.24"
+tree-sitter-typescript = "0.23"
+# Entity graph: parsing and call resolution for the code graph, from crates.io. Only the parser and
+# graph are built: no git2, no SQLite cache, no memory-mapped index. It needs tree-sitter 0.26.
+sem-core = { version = "0.30.1", default-features = false, features = ["grammar-core", "parallel"] }
+
+# Testing
+pretty_assertions = "1"
+tempfile = "3"

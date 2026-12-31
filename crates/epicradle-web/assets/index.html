@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>epiCradle — Command Center</title>
+  <link rel="stylesheet" href="/assets/app.css" />
+</head>
+<body>
+  <div id="auth-gate" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card modal-sm">
+      <div class="row-gap" style="margin-bottom:8px;">
+        <span class="brand-mark">epiCradle</span>
+        <span class="tag tag-accent">Command Center</span>
+      </div>
+      <h2>Operator Authentication</h2>
+      <p class="muted">
+        Paste your bearer token or launch via the <code>/#token=…</code> URL printed by
+        <code>epicradle web</code> or <code>epicradle daemon --web</code>.
+      </p>
+      <form id="auth-form" class="row-gap">
+        <input id="auth-token-input" aria-label="Bearer token" type="password" placeholder="Paste bearer token…" autocomplete="off" style="flex:1;" required />
+        <button type="submit" class="btn btn-primary">Connect</button>
+      </form>
+      <div id="auth-error" role="alert" class="error-text hidden"></div>
+    </div>
+  </div>
+
+  <div id="project-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card modal-lg">
+      <div class="panel-header" style="margin-bottom:10px;">
+        <div class="row-gap">
+          <strong style="font-size:16px;">Open or Create Project</strong>
+          <div class="pill-group" id="project-modal-tabs">
+            <button type="button" class="pill active" data-pmode="open">Open Existing</button>
+            <button type="button" class="pill" data-pmode="create">New Project</button>
+          </div>
+        </div>
+        <button type="button" class="btn btn-ghost" id="close-project-modal">✕ Close</button>
+      </div>
+
+      <div id="pmode-open-pane">
+        <div class="row-gap" style="margin-bottom:10px;">
+          <input id="open-project-path" type="text" placeholder="/path/to/repo or ~/projects/my-app" style="flex:1;" />
+          <button type="button" class="btn btn-primary" id="open-project-submit">Open Folder</button>
+        </div>
+        <div class="row-gap" style="margin-bottom:8px;">
+          <label class="check-label"><input type="checkbox" id="open-trust-workspace" /> Trust this workspace (enables Auto mode, LSP, MCP, detected cache writes &amp; <code>.epicradle</code> scripts)</label>
+        </div>
+        <div class="browser-toolbar">
+          <button type="button" class="btn btn-ghost" id="browse-up-btn">↑ Up</button>
+          <span class="mono muted" id="browse-current-path" style="flex:1;">—</span>
+          <button type="button" class="btn" id="browse-use-current-btn">Open Current Directory</button>
+        </div>
+        <div id="browse-list" class="browse-list"></div>
+      </div>
+
+      <form id="pmode-create-pane" class="hidden">
+        <div class="form-grid">
+          <label class="field">
+            <span class="muted">Parent Folder (or full path)</span>
+            <input id="create-project-parent" type="text" placeholder="~/work" required />
+          </label>
+          <label class="field">
+            <span class="muted">New Folder Name</span>
+            <input id="create-project-name" type="text" placeholder="my-new-service" required />
+          </label>
+        </div>
+        <div class="row-gap" style="margin:12px 0; flex-wrap:wrap;">
+          <label class="check-label"><input type="checkbox" id="create-init-git" checked /> Initialize Git repository</label>
+          <label class="check-label"><input type="checkbox" id="create-scaffold-harness" checked /> Scaffold <code>.epicradle/AGENTS.md</code></label>
+          <label class="check-label"><input type="checkbox" id="create-trust-workspace" /> Trust this workspace (enables Auto mode, LSP, MCP, detected cache writes &amp; scripts)</label>
+        </div>
+        <div class="row-gap">
+          <button type="submit" class="btn btn-primary">Create &amp; Open in Parallel</button>
+        </div>
+      </form>
+      <div id="project-modal-error" class="error-text hidden"></div>
+    </div>
+  </div>
+
+  <div id="bot-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card modal-lg">
+      <div class="panel-header" style="margin-bottom:10px;">
+        <div class="row-gap">
+          <strong id="bot-modal-title" style="font-size:16px;">New Cross-Project Bot</strong>
+          <span class="badge mono" id="bot-modal-mode-badge">create</span>
+        </div>
+        <button type="button" class="btn btn-ghost" id="close-bot-modal">✕ Close</button>
+      </div>
+
+      <div id="bot-presets-wrap" class="settings-section">
+        <div class="section-head"><span>C-SUITE &amp; ROLE PRESETS</span></div>
+        <div class="preset-chips" id="bot-preset-chips">
+          <button type="button" class="preset-chip" data-bot-preset="cto">CTO Bot</button>
+          <button type="button" class="preset-chip" data-bot-preset="cmo">CMO Bot</button>
+          <button type="button" class="preset-chip" data-bot-preset="ops">Ops / SRE Bot</button>
+          <button type="button" class="preset-chip" data-bot-preset="security">Security Bot</button>
+          <button type="button" class="preset-chip" data-bot-preset="custom">Custom</button>
+        </div>
+      </div>
+
+      <form id="bot-form">
+        <div class="form-grid">
+          <label class="field">
+            <span class="muted">Display Name</span>
+            <input id="bot-display-name" type="text" placeholder="CTO Bot" required />
+          </label>
+          <label class="field">
+            <span class="muted">Slug (lowercase id)</span>
+            <input id="bot-slug" type="text" placeholder="cto" required />
+          </label>
+        </div>
+        <label class="field" style="margin-top:8px;">
+          <span class="muted">Role &amp; Mandate</span>
+          <input id="bot-role" type="text" placeholder="Oversees architecture, code quality, and cross-repo delivery" required />
+        </label>
+        <label class="field" style="margin-top:8px;">
+          <span class="muted">Standing Instructions (optional)</span>
+          <textarea id="bot-instructions" rows="2" placeholder="Delegate coding and scans to short-lived workers and report only milestones or blockers."></textarea>
+        </label>
+
+        <div class="settings-section" style="margin-top:10px;">
+          <div class="section-head">
+            <span>PROJECT SCOPE</span>
+            <label class="settings-check-label">
+              <input type="checkbox" id="bot-scope-all" checked />
+              <span>All open projects</span>
+            </label>
+          </div>
+          <div id="bot-scope-list" class="bot-scope-list hidden"></div>
+        </div>
+
+        <div class="settings-section">
+          <div class="section-head"><span>BOT MODEL OVERRIDES (OPTIONAL)</span></div>
+          <div class="form-grid">
+            <div class="field">
+              <span class="muted">Orchestrator</span>
+              <div class="provider-model-pair">
+                <select id="bot-prov-orchestrator" class="provider-select" data-model-target="bot-model-orchestrator"></select>
+                <select id="bot-model-orchestrator" class="model-select" data-provider-target="bot-prov-orchestrator" data-custom-target="bot-model-orchestrator-custom"></select>
+              </div>
+              <input id="bot-model-orchestrator-custom" type="text" class="hidden" placeholder="Enter exact model id" />
+              <div id="bot-status-orchestrator" class="picker-status hidden"></div>
+            </div>
+            <div class="field">
+              <span class="muted">Coder</span>
+              <div class="provider-model-pair">
+                <select id="bot-prov-coder" class="provider-select" data-model-target="bot-model-coder" data-inherit-from="bot-prov-orchestrator"></select>
+                <select id="bot-model-coder" class="model-select" data-provider-target="bot-prov-coder" data-custom-target="bot-model-coder-custom"></select>
+              </div>
+              <input id="bot-model-coder-custom" type="text" class="hidden" placeholder="Enter exact model id" />
+              <div id="bot-status-coder" class="picker-status hidden"></div>
+            </div>
+            <div id="bot-role-models" style="display:contents"></div>
+          </div>
+        </div>
+
+        <div class="row-gap" style="justify-content:space-between; margin-top:12px;">
+          <button type="button" class="btn btn-danger hidden" id="bot-delete-btn">Delete Bot</button>
+          <div class="row-gap" style="margin-left:auto;">
+            <button type="submit" class="btn btn-primary" id="bot-save-btn">Create Bot</button>
+          </div>
+        </div>
+        <div id="bot-modal-error" class="error-text hidden"></div>
+      </form>
+    </div>
+  </div>
+
+  <div id="board-task-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card modal-lg">
+      <div class="panel-header" style="margin-bottom:10px;">
+        <div class="row-gap">
+          <strong style="font-size:16px;">Create board task</strong>
+          <span class="badge mono">board</span>
+        </div>
+        <button type="button" class="btn btn-ghost" id="close-board-task-modal">✕ Close</button>
+      </div>
+      <form id="board-task-form">
+        <div class="form-grid">
+          <label class="field">
+            <span class="muted">Task Title</span>
+            <input id="bt-title" type="text" placeholder="Implement auth middleware + tests" required />
+          </label>
+          <label class="field">
+            <span class="muted">Task ID (optional slug)</span>
+            <input id="bt-id" type="text" placeholder="auth-middleware (auto if empty)" />
+          </label>
+        </div>
+        <label class="field" style="margin-top:8px;">
+          <span class="muted">Description &amp; Technical Brief</span>
+          <textarea id="bt-desc" rows="3" placeholder="Write idiomatic implementation using existing workspace dependencies and TDD..." required></textarea>
+        </label>
+        <div class="form-grid" style="margin-top:8px;">
+          <label class="field">
+            <span class="muted">Target Project</span>
+            <select id="bt-project"></select>
+          </label>
+          <label class="field">
+            <span class="muted">Owner Bot</span>
+            <select id="bt-owner-bot"></select>
+          </label>
+          <label class="field">
+            <span class="muted">Peer Reviewer Bot (optional)</span>
+            <select id="bt-reviewer-bot"></select>
+          </label>
+          <label class="field">
+            <span class="muted">Role</span>
+            <select id="bt-agent-class">
+              <option value="coder">Coder</option>
+              <option value="lite">Lite</option>
+              <option value="orchestrator">Orchestrator</option>
+              <option value="reviewer">Reviewer</option>
+            </select>
+          </label>
+          <label class="field">
+            <span class="muted">Depends On (comma-separated IDs)</span>
+            <input id="bt-depends" type="text" placeholder="e.g. schema-v2, api-contract" />
+          </label>
+        </div>
+        <label class="field" style="margin-top:8px;">
+          <span class="muted">Acceptance Criteria (one check per line, optional)</span>
+          <textarea id="bt-criteria" rows="2" placeholder="All unit tests pass&#10;Zero clippy warnings"></textarea>
+        </label>
+        <div class="row-gap" style="margin-top:10px; flex-wrap:wrap;">
+          <label class="settings-check-label">
+            <input type="checkbox" id="bt-review-required" />
+            <span>Require Owner Bot Review Gate (`In Review`) before unblocking downstream</span>
+          </label>
+          <label class="settings-check-label">
+            <input type="checkbox" id="bt-auto-run" checked />
+            <span>Launch immediately if unblocked</span>
+          </label>
+        </div>
+        <div class="row-gap" style="justify-content:flex-end; margin-top:12px;">
+          <button type="submit" class="btn btn-primary">Add Task to Board</button>
+        </div>
+        <div id="board-task-modal-error" class="error-text hidden"></div>
+      </form>
+    </div>
+  </div>
+
+  <div id="schedule-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card modal-lg">
+      <div class="panel-header" style="margin-bottom:10px;">
+        <div class="row-gap">
+          <strong style="font-size:16px;">New Global Bot Automation / Schedule</strong>
+          <span class="badge mono" id="sched-bot-badge">@lead</span>
+        </div>
+        <button type="button" class="btn btn-ghost" id="close-schedule-modal">✕ Close</button>
+      </div>
+      <div class="settings-section" style="margin-bottom:8px;">
+        <div class="section-head"><span>QUICK SCHEDULE PRESETS</span></div>
+        <div class="preset-chips" id="sched-preset-chips">
+          <button type="button" class="preset-chip" data-sched-preset="daily_git">Morning Git Health (Zero-Token)</button>
+          <button type="button" class="preset-chip" data-sched-preset="epic_review">On Epic Completed</button>
+          <button type="button" class="preset-chip" data-sched-preset="fail_triage">On Task Failed</button>
+          <button type="button" class="preset-chip" data-sched-preset="ci_webhook">CI / GitHub Webhook</button>
+        </div>
+      </div>
+      <form id="schedule-form">
+        <div class="form-grid">
+          <label class="field">
+            <span class="muted">Title</span>
+            <input id="sched-title" type="text" placeholder="Morning Repo Health Check" required />
+          </label>
+          <label class="field">
+            <span class="muted">Slug (lowercase)</span>
+            <input id="sched-slug" type="text" placeholder="morning-health" required />
+          </label>
+          <label class="field">
+            <span class="muted">Trigger Type</span>
+            <select id="sched-trigger-type">
+              <option value="cron">Cron (IANA Timezone)</option>
+              <option value="interval">Interval Watch (seconds)</option>
+              <option value="swarm_event">Worker and task lifecycle event</option>
+              <option value="webhook">Authenticated Webhook</option>
+            </select>
+          </label>
+          <label class="field">
+            <span class="muted">Attention Level</span>
+            <select id="sched-attention">
+              <option value="digest">Digest (short summary)</option>
+              <option value="silent">Silent (Update Canvas/Todos Only)</option>
+              <option value="notify">Notify (important alert)</option>
+            </select>
+          </label>
+        </div>
+        <div id="sched-cron-fields" class="form-grid" style="margin-top:8px;">
+          <label class="field">
+            <span class="muted">Cron Expression</span>
+            <input id="sched-cron-expr" type="text" value="0 9 * * 1-5" placeholder="0 9 * * 1-5 or @hourly" />
+          </label>
+          <label class="field">
+            <span class="muted">IANA Timezone</span>
+            <input id="sched-timezone" type="text" value="UTC" placeholder="America/New_York" />
+          </label>
+        </div>
+        <div id="sched-interval-fields" class="form-grid hidden" style="margin-top:8px;">
+          <label class="field">
+            <span class="muted">Interval (seconds, &gt;= 30)</span>
+            <input id="sched-interval-secs" type="number" min="30" value="300" />
+          </label>
+        </div>
+        <div id="sched-event-fields" class="form-grid hidden" style="margin-top:8px;">
+          <label class="field">
+            <span class="muted">Lifecycle event</span>
+            <select id="sched-event-name">
+              <option value="epic_completed">epic_completed</option>
+              <option value="task_failed">task_failed</option>
+              <option value="review_waiting">review_waiting</option>
+              <option value="project_opened">project_opened</option>
+            </select>
+          </label>
+        </div>
+        <div id="sched-webhook-fields" class="form-grid hidden" style="margin-top:8px;">
+          <label class="field">
+            <span class="muted">Webhook Source</span>
+            <input id="sched-webhook-source" type="text" value="github" placeholder="github" />
+          </label>
+          <label class="field">
+            <span class="muted">HMAC-SHA256 Secret (stored 0600, optional)</span>
+            <input id="sched-webhook-secret" type="password" autocomplete="off" placeholder="Optional signing secret" />
+          </label>
+        </div>
+        <div class="form-grid" style="margin-top:8px;">
+          <label class="field">
+            <span class="muted">Tier-1 Zero-Token Predicate Command (optional)</span>
+            <input id="sched-predicate" type="text" placeholder="e.g. git status --porcelain (skips LLM when unchanged)" />
+          </label>
+          <label class="field">
+            <span class="muted">Predicate Project CWD (optional)</span>
+            <select id="sched-project-hint"></select>
+          </label>
+        </div>
+        <label class="field" style="margin-top:8px;">
+          <span class="muted">Prompt Template (supports {{delta}}, {{payload}}, {{timestamp}}, {{bot}})</span>
+          <textarea id="sched-prompt" rows="3" placeholder="Review changes ({{delta}}) and update your dashboard canvas." required></textarea>
+        </label>
+        <div class="row-gap" style="justify-content:flex-end; margin-top:12px;">
+          <button type="submit" class="btn btn-primary">Create Automation</button>
+        </div>
+        <div id="schedule-modal-error" class="error-text hidden"></div>
+      </form>
+    </div>
+  </div>
+
+  <div id="canvas-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card modal-lg">
+      <div class="panel-header" style="margin-bottom:10px;">
+        <div class="row-gap">
+          <strong style="font-size:16px;">New Living Canvas</strong>
+          <span class="badge mono" id="canvas-owner-badge">@lead</span>
+        </div>
+        <button type="button" class="btn btn-ghost" id="close-canvas-modal">✕ Close</button>
+      </div>
+      <form id="canvas-form">
+        <div class="form-grid">
+          <label class="field">
+            <span class="muted">Canvas Title</span>
+            <input id="cv-title" type="text" placeholder="Engineering Command Dashboard" required />
+          </label>
+          <label class="field">
+            <span class="muted">Slug (lowercase)</span>
+            <input id="cv-slug" type="text" placeholder="eng-command" required />
+          </label>
+          <label class="field">
+            <span class="muted">Description (optional)</span>
+            <input id="cv-desc" type="text" placeholder="Live numbers, task progress and quick buttons" />
+          </label>
+          <label class="field">
+            <span class="muted">Peer Collaborator Bots (comma-separated)</span>
+            <input id="cv-collabs" type="text" placeholder="cto, cmo, ops" />
+          </label>
+        </div>
+        <div class="row-gap" style="margin-top:8px;">
+          <label class="settings-check-label">
+            <input type="checkbox" id="cv-pinned" checked />
+            <span>Pin to Living Canvases launcher</span>
+          </label>
+        </div>
+        <label class="field" style="margin-top:8px;">
+          <span class="muted">HTML + Script Starter (optional — leave default blank canvas or paste custom HTML)</span>
+          <textarea id="cv-html" rows="6" class="mono" style="font-size:12px;"></textarea>
+        </label>
+        <div class="row-gap" style="justify-content:flex-end; margin-top:12px;">
+          <button type="submit" class="btn btn-primary">Create Living Canvas</button>
+        </div>
+        <div id="canvas-modal-error" class="error-text hidden"></div>
+      </form>
+    </div>
+  </div>
+
+  <div id="settings-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card modal-lg">
+      <div class="panel-header" style="margin-bottom:10px;">
+        <div class="row-gap">
+          <strong style="font-size:16px;">Models and providers</strong>
+          <span class="badge mono" id="settings-config-path">~/.epicradle/config.json</span>
+        </div>
+        <div class="row-gap">
+          <button type="button" class="btn btn-xs" id="settings-discover-btn">↻ Discover Models</button>
+          <button type="button" class="btn btn-ghost" id="close-settings-modal">✕ Close</button>
+        </div>
+      </div>
+
+      <div class="settings-section">
+        <div class="section-head">
+          <span>ACTIVE PROVIDERS</span>
+          <span class="muted" style="font-size:11px;">Click any provider to configure its API key or discover models</span>
+        </div>
+        <div id="settings-providers-grid" class="provider-grid"></div>
+        <div id="provider-key-editor" class="provider-key-editor hidden">
+          <div class="panel-header" style="margin-bottom:6px;">
+            <div class="row-gap">
+              <strong id="provider-key-title" style="font-size:12.5px;">Provider</strong>
+              <span class="badge mono" id="provider-key-source">none</span>
+            </div>
+            <div class="row-gap">
+              <button type="button" class="btn btn-xs" id="provider-key-discover-btn">↻ Discover Now</button>
+              <button type="button" class="btn btn-xs btn-ghost" id="provider-key-close">✕</button>
+            </div>
+          </div>
+          <div id="provider-key-hint" class="muted" style="font-size:11.5px; margin-bottom:6px;"></div>
+          <div id="provider-key-controls" class="row-gap" style="flex-wrap:wrap;">
+            <input id="provider-key-input" type="password" autocomplete="off" spellcheck="false" placeholder="Paste API key…" style="flex:1; min-width:210px;" />
+            <button type="button" class="btn btn-xs btn-primary" id="provider-key-save-btn">Save Key &amp; Discover</button>
+            <button type="button" class="btn btn-xs" id="provider-key-clear-btn">Clear Stored Key</button>
+          </div>
+          <div id="provider-key-status" class="picker-status hidden"></div>
+        </div>
+      </div>
+
+      <form id="settings-form">
+        <div class="settings-section">
+          <div class="section-head">
+            <span>DEFAULT MODELS (~/.epicradle/config.json)</span>
+            <div class="row-gap settings-mode-row">
+              <label class="settings-check-label">
+                <input type="checkbox" id="cfg-single-model-mode" />
+                <span>Use the same model for all roles</span>
+              </label>
+              <button type="button" class="btn btn-xs hidden" id="cfg-match-orchestrator-btn" title="Copy Orchestrator model to Coder, Lite, and Reviewer">Match Orchestrator</button>
+            </div>
+          </div>
+
+          <div id="cfg-single-model-pane" class="hidden">
+            <div class="field">
+              <span class="muted">Default provider and model (used by the Orchestrator and its workers)</span>
+              <div class="provider-model-pair">
+                <select id="cfg-prov-default" class="provider-select" data-model-target="cfg-model-default"></select>
+                <select id="cfg-model-default" class="model-select" data-provider-target="cfg-prov-default" data-custom-target="cfg-model-default-custom"></select>
+              </div>
+              <input id="cfg-model-default-custom" type="text" class="hidden" placeholder="Enter exact model id" />
+              <div id="cfg-status-default" class="picker-status hidden"></div>
+            </div>
+          </div>
+
+          <div id="cfg-per-class-pane" class="form-grid">
+            <div class="field">
+              <span class="muted">Orchestrator</span>
+              <div class="provider-model-pair">
+                <select id="cfg-prov-orchestrator" class="provider-select" data-model-target="cfg-class-orchestrator"></select>
+                <select id="cfg-class-orchestrator" class="model-select" data-provider-target="cfg-prov-orchestrator" data-custom-target="cfg-class-orchestrator-custom"></select>
+              </div>
+              <input id="cfg-class-orchestrator-custom" type="text" class="hidden" placeholder="Enter exact model id" />
+              <div id="cfg-status-orchestrator" class="picker-status hidden"></div>
+            </div>
+            <div class="field">
+              <span class="muted">Coder</span>
+              <div class="provider-model-pair">
+                <select id="cfg-prov-coder" class="provider-select" data-model-target="cfg-class-coder" data-inherit-from="cfg-prov-orchestrator"></select>
+                <select id="cfg-class-coder" class="model-select" data-provider-target="cfg-prov-coder" data-custom-target="cfg-class-coder-custom"></select>
+              </div>
+              <input id="cfg-class-coder-custom" type="text" class="hidden" placeholder="Enter exact model id" />
+              <div id="cfg-status-coder" class="picker-status hidden"></div>
+            </div>
+            <div id="cfg-role-models" style="display:contents"></div>
+          </div>
+        </div>
+
+        <div class="settings-section">
+          <div class="section-head">
+            <span>ADDITIONAL LM STUDIO SERVERS</span>
+            <button type="button" class="btn btn-xs" id="studio-add">+ Add server</button>
+          </div>
+          <p class="muted">Save to discover models, then choose a server for each role. Use HTTPS or a trusted private IP. HTTP sends prompts unencrypted.</p>
+          <div id="studio-servers"></div>
+        </div>
+        <div class="settings-section">
+          <div class="section-head"><span>PROVIDER ENDPOINTS &amp; DEFAULTS</span></div>
+          <div class="form-grid">
+            <label class="field">
+              <span class="muted">LM Studio URL</span>
+              <input id="cfg-lmstudio-url" type="text" placeholder="http://127.0.0.1:1234" />
+            </label>
+            <label class="field">
+              <span class="muted">Ollama URL</span>
+              <input id="cfg-ollama-url" type="text" placeholder="http://127.0.0.1:11434" />
+            </label>
+            <label class="field">
+              <span class="muted">AWS Bedrock Region</span>
+              <input id="cfg-bedrock-region" type="text" placeholder="us-east-1" />
+            </label>
+            <label class="field">
+              <span class="muted">OpenAI Base URL (optional)</span>
+              <input id="cfg-openai-url" type="text" placeholder="https://api.openai.com/v1" />
+            </label>
+            <label class="field">
+              <span class="muted">Anthropic Base URL (optional)</span>
+              <input id="cfg-anthropic-url" type="text" placeholder="https://api.anthropic.com" />
+            </label>
+            <label class="field">
+              <span class="muted">Default spending limit per chat (USD, optional)</span>
+              <input id="cfg-budget-usd" type="number" step="0.01" min="0" placeholder="5.00" />
+            </label>
+          </div>
+        </div>
+
+        <div class="row-gap" style="justify-content:space-between; margin-top:12px;">
+          <span class="muted" id="settings-save-note" style="font-size:12px;">Each chat can use its own models: use Roles above the message box.</span>
+          <button type="submit" class="btn btn-primary" id="settings-save-btn">Save to ~/.epicradle/config.json</button>
+        </div>
+        <div id="settings-modal-error" class="error-text hidden"></div>
+      </form>
+    </div>
+  </div>
+
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button id="toggle-nav" class="btn" aria-label="Projects and navigation" aria-controls="navigation" aria-expanded="false">☰</button>
+        <span class="brand-mark">epiCradle</span>
+        <span class="badge mono" id="header-project-badge">—</span>
+        <span class="badge" id="ws-status" role="status" aria-atomic="true"><span class="led led-warn"></span> Connecting…</span>
+        <button type="button" class="btn btn-ghost mono" id="header-model" title="Open the default model and provider settings">model: —</button>
+      </div>
+      <div class="topbar-right">
+        <div class="pill-group" id="policy-mode-group" title="Policy mode for all open projects: Ask, Plan or Auto. /ask /plan /auto" aria-label="Approval mode for all open projects">
+          <button class="pill" data-mode="ask">Ask</button>
+          <button class="pill" data-mode="plan">Plan</button>
+          <button class="pill" data-mode="auto">Auto</button>
+        </div>
+        <button class="pill" id="trust-toggle-btn" title="Trust or untrust this project">Trust: —</button>
+        <button type="button" class="badge badge-taint-btn hidden" id="taint-badge" title="This chat has read untrusted content. Click to review what that blocks and to allow it.">TAINTED</button>
+        <button class="btn btn-ghost mono" id="open-cmd-palette-btn" title="Quick Jump Command Palette (Cmd+K / Ctrl+K)">⌘K</button>
+        <button class="btn btn-ghost" id="toggle-theme-btn" title="Cycle dark, light and high contrast (/theme)">◐</button>
+        <button class="btn btn-ghost" id="open-help-btn" title="Keyboard shortcuts &amp; slash commands (?)">?</button>
+        <button class="btn btn-ghost" id="open-settings-btn" title="Default models and providers">⚙ Settings</button>
+        <button class="btn btn-ghost" id="toggle-console-btn" title="Toggle Dev Console (Ctrl+`)">⌘ Console <span class="console-err-badge hidden" id="console-err-count">0</span></button>
+        <button type="button" class="btn btn-ghost" id="toggle-focus-btn" title="Toggle focus mode (Cmd+. / Ctrl+.)">⛶ Focus</button>
+        <button class="btn btn-ghost" id="toggle-drawer-btn" aria-controls="context-drawer" title="Toggle right context drawer">Context ◫</button>
+        <button class="btn btn-ghost" id="refresh-btn" title="Refresh active project">↻</button>
+      </div>
+    </header>
+
+    <div class="workspace-grid">
+      <aside class="nav-rail" id="navigation" aria-label="Projects and navigation">
+        <div class="bots-section">
+          <div class="section-head">
+            <span>COMMAND CENTER</span>
+            <button type="button" class="btn btn-xs btn-primary" id="new-bot-btn">+ Bot</button>
+          </div>
+          <button type="button" class="swarm-board-pill attention-launcher-pill" id="open-attention-quick-btn" title="Everything that needs you: approvals, diffs to review, failures">
+            <span>★ Attention</span>
+            <span class="count-pill" id="rail-attention-pill">0</span>
+          </button>
+          <button type="button" class="swarm-board-pill" id="open-board-quick-btn" title="Task board across all projects">
+            <span>▦ Board</span>
+            <span class="count-pill" id="rail-board-pill">0</span>
+          </button>
+          <button type="button" class="swarm-board-pill canvas-launcher-pill" id="open-canvases-quick-btn" title="Pinned and shared canvases">
+            <span>◰ Canvases</span>
+            <span class="count-pill" id="rail-canvases-pill">0</span>
+          </button>
+          <div id="bot-list" class="bot-list"></div>
+        </div>
+
+        <div class="projects-section">
+          <div class="section-head">
+            <span>PROJECTS &amp; CHATS</span>
+            <button type="button" class="btn btn-xs btn-primary" id="new-project-btn">+ Project</button>
+          </div>
+          <div id="project-list" class="project-list"></div>
+        </div>
+
+        <nav class="nav-list" id="nav-list">
+          <div class="section-head" style="margin-top:6px;">
+            <span>SYSTEM</span>
+          </div>
+          <button class="nav-item" data-view="chat">
+            <span>💬 Project chat</span>
+            <span class="count-pill" id="nav-chat-count">0</span>
+          </button>
+          <button class="nav-item" data-view="inspector" title="Overview, inbox, policy, history, MCP and more">
+            <span>⌘ Inspector</span>
+            <span class="count-pill" id="nav-inspector-count">0</span>
+          </button>
+        </nav>
+      </aside>
+
+      <main class="main-stage" id="main-panel"></main>
+
+      <aside class="context-drawer" id="context-drawer">
+        <div class="drawer-tabs" id="drawer-tabs">
+          <button class="drawer-tab active" data-dtab="overview">Overview</button>
+          <button class="drawer-tab" data-dtab="files">Files</button>
+          <button class="drawer-tab" data-dtab="timeline">Checkpoints</button>
+          <button class="drawer-tab" data-dtab="activity">Activity</button>
+        </div>
+        <div class="drawer-body" id="drawer-body"></div>
+      </aside>
+    </div>
+
+    <section id="dev-console" class="dev-console hidden" aria-label="Developer Console">
+      <div class="dev-console-bar">
+        <div class="row-gap">
+          <strong class="mono" style="font-size:11.5px; letter-spacing:0.06em;">DEV CONSOLE</strong>
+          <div class="pill-group" id="console-filter-group">
+            <button type="button" class="pill active" data-cfilter="all">All</button>
+            <button type="button" class="pill" data-cfilter="error">Errors</button>
+            <button type="button" class="pill" data-cfilter="api">API</button>
+            <button type="button" class="pill" data-cfilter="ws">WS</button>
+            <button type="button" class="pill" data-cfilter="runtime">Runtime</button>
+          </div>
+          <span class="mono muted" id="console-total-count" style="font-size:11px;">0 entries</span>
+        </div>
+        <div class="row-gap">
+          <button type="button" class="btn btn-xs" id="console-copy-all-btn">📋 Copy All</button>
+          <button type="button" class="btn btn-xs" id="console-clear-btn">Clear</button>
+          <button type="button" class="btn btn-xs btn-ghost" id="console-close-btn">✕</button>
+        </div>
+      </div>
+      <div id="dev-console-body" class="dev-console-body"></div>
+    </section>
+  </div>
+
+  <div id="cmd-palette-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card cmd-palette-card">
+      <div class="cmd-palette-head">
+        <input id="cmd-palette-input" aria-label="Search commands and chats" aria-controls="cmd-palette-results" type="text" autocomplete="off" spellcheck="false" placeholder="Search actions, chats, projects or terminal help…" />
+        <button type="button" class="btn btn-xs btn-ghost" id="close-cmd-palette">Esc</button>
+      </div>
+      <div id="cmd-palette-results" class="cmd-palette-results"></div>
+    </div>
+  </div>
+
+  <div id="worker-inspector-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card modal-lg">
+      <div class="panel-header" style="margin-bottom:8px;">
+        <div class="row-gap">
+          <strong id="wi-title" style="font-size:15px;">Live Worker Stream</strong>
+          <span class="badge mono" id="wi-status-badge">—</span>
+        </div>
+        <div class="row-gap">
+          <button type="button" class="btn btn-xs" id="wi-refresh-btn">↻ Refresh</button>
+          <button type="button" class="btn btn-xs" id="wi-open-chat-btn">Open chat ↗</button>
+          <button type="button" class="btn btn-ghost" id="close-worker-inspector">✕ Close</button>
+        </div>
+      </div>
+      <div id="wi-meta" class="muted mono" style="font-size:11.5px; margin-bottom:8px;"></div>
+      <div id="wi-diff-wrap" class="hidden" style="margin-bottom:8px;"></div>
+      <div id="wi-events-feed" class="wi-events-feed"></div>
+      <form id="wi-steer-form" class="row-gap" style="margin-top:10px;">
+        <input id="wi-steer-input" type="text" placeholder="Steer worker mid-flight (inject guidance or course-correct without losing context)…" style="flex:1;" required />
+        <button type="submit" class="btn btn-primary btn-xs">⚡ Steer Worker</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="record-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="record-title">
+    <section class="modal-card modal-lg">
+      <div class="panel-header">
+        <h2 id="record-title"></h2>
+        <button class="btn btn-ghost" id="record-close">Close</button>
+      </div>
+      <form id="record-form"></form>
+    </section>
+  </div>
+
+  <div id="help-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card modal-lg">
+      <div class="panel-header" style="margin-bottom:10px;">
+        <div class="row-gap">
+          <strong style="font-size:16px;">Keyboard Shortcuts &amp; Slash Commands</strong>
+          <span class="badge mono">epiCradle Command Center</span>
+        </div>
+        <button type="button" class="btn btn-ghost" id="close-help-modal">✕ Close</button>
+      </div>
+      <pre class="code-box" id="cli-reference"></pre>
+      <div class="two-col">
+        <div class="card">
+          <div class="section-head"><span>KEYBOARD SHORTCUTS</span></div>
+          <div class="help-kv-list">
+            <div class="help-kv"><code>⌘K / Ctrl+K</code><span>Find an action, project, chat or command</span></div>
+            <div class="help-kv"><code>Esc</code><span>Stop generation · Cancel edit · Dismiss popup/modal</span></div>
+            <div class="help-kv"><code>Enter</code><span>Send prompt · Auto-select &amp; run highlighted slash command</span></div>
+            <div class="help-kv"><code>Shift + Enter</code><span>Insert newline in composer</span></div>
+            <div class="help-kv"><code>Ctrl+P · Alt+↑ / ↓</code><span>Search prompts or jump between them</span></div>
+            <div class="help-kv"><code>Ctrl+Y · Ctrl+U</code><span>Copy the latest completed reply, or clear the draft (nothing else)</span></div>
+            <div class="help-kv"><code>/swarm · /mermaid</code><span>Show workers and browse diagrams with ← / →</span></div>
+            <div class="help-kv"><code>/new · /rewind</code><span>Start a new chat, or restore files and branch before a prompt</span></div>
+            <div class="help-kv"><code>↑ / ↓</code><span>Navigate slash commands or recall prompt history</span></div>
+            <div class="help-kv"><code>Tab</code><span>Autocomplete highlighted slash command</span></div>
+            <div class="help-kv"><code>Ctrl + `</code><span>Toggle Developer Console</span></div>
+            <div class="help-kv"><code>⌘. / Ctrl+.</code><span>Toggle focus mode (hide sidebars)</span></div>
+            <div class="help-kv"><code>@file: / @diff</code><span>Inject workspace files or git diff in chat</span></div>
+            <div class="help-kv"><code>?</code><span>Open this shortcuts reference (outside inputs)</span></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="section-head"><span>SLASH COMMANDS</span></div>
+          <div class="help-kv-list" id="help-commands">
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="app-dialog-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="panel-header" style="margin-bottom:8px;">
+        <strong id="app-dialog-title">Confirm Action</strong>
+        <button type="button" class="btn btn-ghost" id="close-app-dialog-modal">✕</button>
+      </div>
+      <div id="app-dialog-message" class="muted" style="margin-bottom:10px;line-height:1.45;"></div>
+      <div id="app-dialog-input-wrap" class="hidden" style="margin-bottom:12px;">
+        <input type="text" id="app-dialog-input" aria-labelledby="app-dialog-title" class="input" style="width:100%;" />
+      </div>
+      <div class="row-gap" style="justify-content:flex-end;">
+        <button type="button" class="btn btn-ghost" id="app-dialog-cancel">Cancel</button>
+        <button type="button" class="btn btn-primary" id="app-dialog-confirm">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="declassify-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="panel-header" style="margin-bottom:8px;">
+        <div class="row-gap">
+          <strong>Allow actions blocked by untrusted content</strong>
+          <span class="badge badge-warn mono">Safety guard</span>
+        </div>
+        <button type="button" class="btn btn-ghost" id="close-declassify-modal">✕</button>
+      </div>
+      <div class="muted" style="margin-bottom:12px;line-height:1.45;">
+        This chat has read untrusted content (for example from <code>web_fetch</code> or an MCP server).
+        Actions that could send data out stay blocked until you allow them for this chat.
+      </div>
+      <label class="field-label" for="declassify-scope-select">What to allow</label>
+      <select id="declassify-scope-select" class="input" style="width:100%;margin-bottom:10px;">
+        <option value="all">all — allow network calls, git push and outbound shell commands in this chat</option>
+        <option value="network">network — Allow outbound HTTP/fetch calls</option>
+        <option value="shell">shell — Allow outbound shell commands</option>
+      </select>
+      <label class="field-label" for="declassify-justification">Reason (kept in the audit log)</label>
+      <input type="text" id="declassify-justification" class="input" style="width:100%;margin-bottom:12px;" placeholder="Verified fetched content is safe; allow commit/push or test run" />
+      <div class="row-gap" style="justify-content:flex-end;">
+        <button type="button" class="btn btn-ghost" id="declassify-cancel-btn">Cancel</button>
+        <button type="button" class="btn btn-primary" id="declassify-submit-btn">Allow and continue</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="compare-approaches-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card modal-xl">
+      <div class="panel-header" style="margin-bottom:10px;">
+        <div class="row-gap">
+          <strong id="compare-approaches-title">Compare approaches</strong>
+          <span class="badge mono" id="compare-approaches-meta">—</span>
+        </div>
+        <button type="button" class="btn btn-ghost" id="close-compare-modal">✕ Close</button>
+      </div>
+      <div class="muted" style="margin-bottom:10px;">
+        Inspect diffs, worktree status, and test results side-by-side. Picking a winner lands its patch into the workspace and retires competing siblings.
+      </div>
+      <div id="compare-approaches-grid" class="compare-grid"></div>
+    </div>
+  </div>
+
+  <datalist id="role-model-specs"></datalist>
+  <div id="toast-root" class="toast-root" aria-live="polite"></div>
+  <script src="/assets/app.js"></script>
+</body>
+</html>

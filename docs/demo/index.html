@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>epiCradle · Staged review</title>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/gsap.min.js" crossorigin="anonymous" integrity="sha384-3vCAhD+a3BOliP3QqjQINn6ZWiZxoqu0WFxX5ZQZgqekDZuSb1mJBrrLMmu94H8f"></script>
+<style>
+* {box-sizing:border-box;margin:0}
+body {width:960px;height:420px;overflow:hidden;background:#0e1521;color:#edf3fa;font:23px/1.5 Menlo,monospace}
+main {height:420px;padding:30px 40px;background:radial-gradient(ellipse at top right,#193b42,#0e1521 65%)}
+header {display:flex;align-items:center;gap:14px;font:600 27px Arial,sans-serif}
+small {margin-left:auto;color:#add1d1;font:16px Menlo,monospace}
+svg,b {color:#6ee5bf}
+article {position:relative;margin-top:28px;height:285px;padding:22px 26px;border:1px solid #344654;border-radius:14px;background:#0a101a}
+section {position:absolute;top:78px;left:26px}
+p {margin-top:12px;color:#b4c3d7}
+em {color:#ffc47c;font-style:normal}
+i {display:inline-block;width:12px;height:24px;background:#6ee5bf;vertical-align:middle}
+footer {position:absolute;bottom:0;left:0;height:4px;background:#6ee5bf;width:100%;transform-origin:left}
+</style>
+</head>
+<body>
+<main id="review" data-composition-id="review" data-width="960" data-height="420" data-start="0" data-duration="11">
+<header>
+<svg width="38" height="38" viewBox="0 0 38 38" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round">
+<path d="M4 12Q19 43 34 12M10 7Q19 26 28 7"/></svg>
+epiCradle <small>EXAMPLE &nbsp; / &nbsp; STAGED REVIEW</small>
+</header>
+<article>
+<b>$</b> epicradle skill run review-changes <span id="prompt">"Review my diff"</span><i></i>
+<section id="diff">
+<b>src/cart.ts</b> &nbsp;·&nbsp; staged diff
+<p><em>− return items.reduce(sum, 0)</em><br>
+<b>+ return items.reduce(sum)</b></p>
+</section>
+<section id="finding">
+<em>src/cart.ts:18</em> &nbsp; Empty carts now throw
+<p>Without an initial value, reduce() throws when<br>items is empty. Restore the 0 and add a test.</p>
+</section>
+<section id="test">
+<b>Suggested regression test</b>
+<p>test("an empty cart costs nothing", () =&gt; {<br>
+&nbsp; expect(total([])).toBe(<b>0</b>)<br>})</p>
+</section>
+</article>
+<footer></footer>
+</main>
+<script>
+const tl = gsap.timeline({paused:true});
+window.__timelines = {review:tl};
+const promptText = document.querySelector('#prompt');
+const line = promptText.textContent;
+promptText.textContent = '';
+tl.to({n:0},{n:line.length,duration:0.85,ease:'none',onUpdate(){
+  promptText.textContent = line.slice(0,Math.round(this.targets()[0].n));
+}},0.2);
+tl.set('i',{opacity:0},1.1);
+for (const [id,start,end] of [['#diff',1.15,3.8],['#finding',4,7.7],['#test',7.9,10.8]]) {
+  tl.fromTo(id,{opacity:0,y:10},{opacity:1,y:0,duration:0.25},start);
+  tl.to(id,{opacity:0,duration:0.18},end);
+}
+tl.from('footer',{scaleX:0,duration:11,ease:'none'},0);
+</script>
+</body>
+</html>

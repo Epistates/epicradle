@@ -1,0 +1,60 @@
+<template>
+  <style>
+    #launch-scene { background: radial-gradient(ellipse 1280px 850px at 50% 128%, #10473e, #070e15 85%, #050a10); }
+    #launch-flare { background: radial-gradient(ellipse 62% 45% at 50% 39%, #3dbea273, transparent 90%); }
+    #launch-shade { background: radial-gradient(ellipse 1030px 635px at 50% 47%, #050b12ed 20%, #060c12ca 61%, transparent 100%); }
+    #launch-lockup { flex-direction: column; }
+    #launch-lockup .wordmark { font-size: 255px; }
+    #launch-values { margin-top: 44px; font-size: 83px; font-weight: 600; }
+    #launch-license { margin-top: 28px; font-size: 48px; color: var(--mint); }
+    #launch-foot {
+      display: flex; align-items: center; justify-content: space-between; width: 1360px;
+      margin-top: 94px; padding-top: 48px; position: relative;
+    }
+    #launch-rule {
+      position: absolute; inset: 0 0 auto; height: 2px;
+      background: linear-gradient(90deg, #6ee5bf18, #6ee5bf63 25%, #6ee5bf63 75%, #6ee5bf18);
+    }
+    #launch-command { font-size: 52px; color: var(--light); }
+    #launch-caret { position: absolute; left: 0; top: -.02em; }
+    #launch-text { position: relative; }
+    #launch-repo { display: flex; align-items: center; text-decoration: none; font-size: 49px; color: var(--light); }
+    #launch-repo .mint { font-weight: 650; }
+    #launch-repo svg { width: 56px; height: 56px; margin-left: 22px; }
+  </style>
+  <section id="launch-scene" class="scene" data-composition-id="launch" data-width="1920" data-height="1080">
+    <canvas id="launch-ring" class="full" width="1920" height="1080" data-layout-allow-overflow></canvas>
+    <div class="full" id="launch-shade"></div>
+    <div class="full" id="launch-flare"></div>
+    <div class="full center" id="launch-lockup">
+      <div class="wordmark" role="img" aria-label="epiCradle"><svg class="mark" viewBox="0 0 38 38"><use href="#epicradle-mark"/></svg><span><span class="wordmark-prefix">epi</span>Cradle</span></div>
+      <div id="launch-values">Open source. Hackable.</div>
+      <div id="launch-license" class="mono">MIT or Apache-2.0</div>
+      <div id="launch-foot" class="mono">
+        <div id="launch-rule"></div>
+        <div id="launch-command"><span class="mint">$ </span><span id="launch-text"><span id="launch-type">epicradle</span><span id="launch-caret" class="cursor mint"></span></span></div>
+        <a id="launch-repo" href="https://github.com/epistates/epicradle" target="_blank" rel="noopener noreferrer">github.com/<span class="mint">epistates/epicradle</span><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="4"><path d="M10 38L38 10M11 10H38V37"/></svg></a>
+      </div>
+    </div>
+  </section>
+  <script>
+    const tl = gsap.timeline({paused: true});
+    window.epicradleSculpture(document.querySelector("#launch-ring"), tl, 3.5, t => {
+      const hit = Math.exp(-4.8 * t);
+      return {
+        x: 990, y: 535, scale: 4.21 - 1.88 * hit + .05 * t,
+        yaw: .36 + .05 * t, pitch: .24 + .31 * hit,
+        roll: -1.51 + .22 * hit - .042 * t, light: 2.6 - hit + .34 * t
+      };
+    });
+    tl.fromTo("#launch-ring", {opacity: .98}, {opacity: .54, duration: .78, ease: "power2.out"}, 0);
+    tl.fromTo("#launch-flare", {opacity: 1}, {opacity: 0, duration: .48, ease: "power2.out"}, 0);
+    tl.fromTo("#launch-lockup .wordmark", {scale: 1.16, y: 50}, {scale: 1, y: 0, duration: .47, ease: "back.out(1.25)"}, 0);
+    tl.fromTo(["#launch-values", "#launch-license"], {opacity: 0, y: 24}, {opacity: 1, y: 0, duration: .32, stagger: .1, ease: "power3.out"}, .14);
+    tl.fromTo("#launch-rule", {scaleX: 0}, {scaleX: 1, duration: .43, ease: "power3.out"}, .3);
+    tl.fromTo(["#launch-command", "#launch-repo"], {opacity: 0, y: 19}, {opacity: 1, y: 0, duration: .30, ease: "power3.out"}, .43);
+    window.epicradleType(tl, document.querySelector("#launch-type"), .71, .061);
+    tl.to("#launch-caret", {opacity: 0, duration: .06, repeat: 3, repeatDelay: .41, yoyo: true}, 1.78);
+    window.__timelines["launch"] = tl;
+  </script>
+</template>

@@ -1,0 +1,5 @@
+# Child processes start through epicradle_types::process so they never inherit stray descriptors.
+disallowed-methods = [
+    { path = "std::process::Command::new", reason = "use epicradle_types::process::std_command" },
+    { path = "tokio::process::Command::new", reason = "use epicradle_types::process::command" },
+]

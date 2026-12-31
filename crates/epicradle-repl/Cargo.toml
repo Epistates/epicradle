@@ -1,0 +1,22 @@
+[package]
+name = "epicradle-repl"
+description = "Pluggable REPL API for epiCradle: engine traits, limits, permission model and per-agent session manager"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[lints]
+workspace = true
+
+# Thin on purpose: the engines (QuickJS, wasmtime, Lua, ...) live in their own crates and are
+# enabled by feature in the binary. Nothing here pulls a language runtime.
+[dependencies]
+epicradle-plugin.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tokio = { workspace = true, features = ["sync", "rt", "time", "macros"] }
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["full"] }

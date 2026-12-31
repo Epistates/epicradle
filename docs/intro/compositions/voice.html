@@ -1,0 +1,92 @@
+<template>
+  <style>
+    #voice-scene { background: radial-gradient(ellipse at 50% 0%, #152736, var(--night) 76%); }
+    #voice-glow { background: radial-gradient(ellipse at 50% 44%, #15544888, transparent 63%); }
+    #voice-status { display: grid; justify-items: end; }
+    #voice-status span { grid-area: 1/1; display: flex; gap: 22px; align-items: center; }
+    #voice-record i { background: currentColor; width: 24px; height: 24px; border-radius: 50%; box-shadow: 0 0 27px #6ee5bf8c; }
+    #voice-wave { position: absolute; top: 298px; left: 80px; right: 80px; height: 300px; gap: 52px; }
+    .voice-side { display: flex; align-items: center; gap: 10px; }
+    .voice-side:first-child { flex-direction: row-reverse; }
+    .voice-side i { width: 10px; background: var(--mint); border-radius: 6px; }
+    #voice-mic {
+      width: 220px; height: 220px; border-radius: 50%; background: var(--mint);
+      color: #0b221d; box-shadow: 0 0 100px #6ee5bf3d;
+    }
+    #voice-halo { position: absolute; width: 236px; height: 236px; border-radius: 50%; border: 3px solid var(--mint); }
+    #voice-line { position: absolute; top: 315px; width: 100%; text-align: center; font-size: 74px; line-height: 1.25; }
+    #voice-prompt { position: relative; display: inline-block; text-align: left; white-space: pre; }
+    #voice-preview { position: absolute; top: 0; left: 0; }
+    #voice-preview .cursor { width: .12em; margin-left: .07em; }
+    #voice-note { position: absolute; top: 874px; width: 100%; text-align: center; color: #adbfce; font-size: 47px; letter-spacing: -.03em; }
+  </style>
+  <section id="voice-scene" class="scene" data-composition-id="voice" data-width="1920" data-height="1080">
+    <div class="full" id="voice-glow"></div>
+    <div class="feature-top">
+      <h1 class="feature-title">Dictate your prompt.</h1>
+      <div id="voice-status" class="feature-command">
+        <span id="voice-record"><i></i>Recording</span>
+        <span id="voice-sent"><svg viewBox="0 0 48 48" width="50" height="50" stroke="currentColor" fill="none" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 25l12 12 24-26"/></svg>Sent</span>
+      </div>
+    </div>
+    <div id="voice-wave" class="center">
+      <div class="voice-side"></div>
+      <div id="voice-halo"></div>
+      <div id="voice-mic" class="center">
+        <svg viewBox="0 0 96 96" width="128" height="128" stroke="currentColor" fill="none" stroke-width="6" stroke-linecap="round">
+          <rect x="33" y="7" width="30" height="52" rx="15"/>
+          <path d="M20 44a28 28 0 0 0 56 0M48 72v15M34 87h28"/>
+        </svg>
+      </div>
+      <div class="voice-side"></div>
+    </div>
+    <div class="mono" id="voice-line"><span class="mint">› </span><span id="voice-prompt"><span id="voice-copy" style="visibility:hidden">Add dark mode to the app.</span><span id="voice-preview"><span id="voice-words"></span><span class="mint cursor"></span></span></span></div>
+    <div id="voice-note">Local dictation · Voice-enabled build</div>
+  </section>
+  <script>
+    const tl = gsap.timeline({paused: true});
+    const sides = [...document.querySelectorAll(".voice-side")];
+    const bars = Array.from({length: 35}, () => sides.map(side => side.appendChild(document.createElement("i"))));
+    const halo = document.querySelector("#voice-halo");
+    const preview = document.querySelector("#voice-words");
+    const words = document.querySelector("#voice-copy").textContent.split(" ");
+    const onsets = [.52, .87, 1.13, 1.69, 1.81, 1.95];
+    // RMS of the spoken take, sampled at 60 Hz and normalized to 100.
+    const envelope = [
+      4, 2, 3, 3, 1, 1, 1, 2, 1, 2, 1, 2, 2, 1, 1, 2, 1, 1, 3, 1, 2, 3,
+      2, 32, 32, 40, 48, 51, 50, 51, 51, 52, 44, 40, 20, 20, 18, 13, 8, 5, 3, 2, 2, 1,
+      20, 69, 80, 100, 96, 93, 96, 80, 69, 48, 19, 5, 3, 2, 9, 25, 35, 36, 35, 41, 40, 39,
+      40, 36, 38, 38, 34, 33, 26, 25, 23, 14, 14, 8, 9, 8, 5, 3, 3, 1, 2, 3, 3, 1,
+      4, 3, 2, 2, 2, 9, 13, 8, 25, 32, 22, 16, 10, 22, 31, 30, 31, 30, 30, 31, 36, 37,
+      44, 39, 32, 23, 19, 26, 19, 17, 13, 9, 17, 2, 2, 2, 2, 9, 8, 7, 3, 4, 2, 4
+    ];
+    function speak(t) {
+      const frame = Math.round((t - .12) * 60);
+      const level = (envelope[frame] || 0) / 100;
+      halo.style.transform = "scale(" + (1 + .26 * level) + ")";
+      halo.style.opacity = .28 + .72 * level;
+      bars.forEach((pair, i) => {
+        const amplitude = (envelope[frame - i] || 0) / 100;
+        const gain = 1 - i / bars.length;
+        const height = 10 + 255 * amplitude * gain;
+        pair.forEach(bar => {
+          bar.style.height = height + "px";
+          bar.style.opacity = .24 + .76 * gain;
+        });
+      });
+      preview.textContent = words.slice(0, onsets.filter(start => t >= start).length).join(" ");
+    }
+    speak(0);
+    const playhead = { get seconds() { return 0; }, set seconds(t) { speak(t); } };
+    tl.fromTo(playhead, {seconds: 0}, {seconds: 3.5, duration: 3.5, ease: "none"}, 0);
+    tl.fromTo("#voice-line", {y: 355}, {y: 0, duration: .51, ease: "power3.inOut"}, 2.99);
+    tl.fromTo("#voice-wave", {scale: .74, opacity: 0}, {scale: 1, opacity: 1, duration: .42, ease: "back.out(1.3)"}, 0);
+    // Auto-send is enabled for this empty composer. Keep the transcript in place.
+    tl.to("#voice-record i", {opacity: .46, scale: .82, duration: .38, repeat: 5, yoyo: true, ease: "sine.inOut"}, 0);
+    tl.to("#voice-record", {y: -15, opacity: 0, duration: .13}, 2.28);
+    tl.fromTo("#voice-sent", {y: 18, opacity: 0}, {y: 0, opacity: 1, duration: .20, ease: "power3.out"}, 2.41);
+    tl.to("#voice-wave", {scale: .87, opacity: 0, duration: .32, ease: "power2.in"}, 2.67);
+    tl.to(["#voice-glow", "#voice-note", ".feature-top", "#voice-preview .cursor"], {opacity: 0, duration: .26}, 3.09);
+    window.__timelines["voice"] = tl;
+  </script>
+</template>

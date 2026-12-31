@@ -1,0 +1,37 @@
+<template>
+  <style>
+    #rewind-scene { background: #76eac6; color: var(--night); }
+    #rewind-scene .feature-command { color: #1a4843; }
+    #rewind-track { position: absolute; left: 190px; top: 601px; height: 8px; width: 1540px; background: #449e8e; }
+    #rewind-branch { height: 100%; transform-origin: left; background: var(--night); }
+    #rewind-head { position: absolute; width: 144px; height: 144px; top: 372px; left: 1204px; }
+    .rewind-point { position: absolute; top: 580px; text-align: center; width: 492px; }
+    .rewind-dot { background: #76eac6; border-radius: 50%; border: 8px solid var(--night); height: 50px; width: 50px; margin: auto; }
+    .rewind-name { font-weight: 650; font-size: 62px; margin-top: 48px; }
+    .rewind-path { font-size: 34px; opacity: .73; margin-top: 28px; }
+  </style>
+  <section id="rewind-scene" class="scene" data-composition-id="rewind" data-width="1920" data-height="1080">
+    <div class="feature-top"><h1 class="feature-title">Rewind your workspace.</h1><span class="feature-command">/rewind</span></div>
+    <div id="rewind-track"><div id="rewind-branch"></div></div>
+    <div class="rewind-point" style="left:84px"><div class="rewind-dot"></div><div class="rewind-name">Checkpoint</div><div class="mono rewind-path">Before edits</div></div>
+    <div class="rewind-point" style="left:714px"><div class="rewind-dot"></div><div class="rewind-name">Theme</div></div>
+    <div class="rewind-point" style="left:1344px"><div class="rewind-dot"></div><div class="rewind-name">Tests</div></div>
+    <svg id="rewind-head" viewBox="0 0 144 144"><circle r="72" cx="72" cy="72" fill="#070d13"/><path d="M109 40L66 72L109 104ZM67 40L24 72L67 104Z" fill="#76eac6"/></svg>
+  </section>
+  <script>
+    const tl = gsap.timeline({paused: true});
+    const stops = document.querySelectorAll(".rewind-point");
+    tl.fromTo("#rewind-head", {x: 314, scale: .6}, {x: 314, scale: 1, duration: .35, ease: "back.out(2)"}, 0);
+    tl.to("#rewind-head", {x: -316, duration: .44, ease: "power3.inOut"}, .48);
+    tl.to("#rewind-branch", {scaleX: .5, duration: .44, ease: "power3.inOut"}, .48);
+    tl.to(stops[2], {opacity: .4, duration: .21}, .67);
+    tl.to("#rewind-head", {x: -946, duration: .46, ease: "power3.inOut"}, 1.02);
+    tl.to("#rewind-branch", {scaleX: .091, duration: .46, ease: "power3.inOut"}, 1.02);
+    tl.to(stops[1], {opacity: .4, duration: .21}, 1.21);
+    tl.to(stops[0].querySelector(".rewind-dot"), {backgroundColor: "#070d13", scale: 1.38, duration: .28, ease: "back.out(2)"}, 1.4);
+    tl.to("#rewind-head", {y: 52, scale: .9, duration: .4, ease: "power3.out"}, 1.49);
+    tl.to("#rewind-head path", {opacity: 0, duration: .16}, 2.12);
+    tl.to("#rewind-head", {scale: 62, duration: .38, ease: "expo.in"}, 2.12);
+    window.__timelines["rewind"] = tl;
+  </script>
+</template>

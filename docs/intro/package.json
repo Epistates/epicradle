@@ -1,0 +1,11 @@
+{
+  "name": "epicradle-intro",
+  "private": true,
+  "scripts": {
+    "dev": "npx --yes hyperframes@0.10.69 preview",
+    "check": "npx --yes hyperframes@0.10.69 check",
+    "render": "npx --yes hyperframes@0.10.69 render --fps 30 --quality delivery --crf 21 -o ../epicradle-intro.mp4",
+    "render:4k": "npx --yes hyperframes@0.10.69 render --resolution 4k --fps 60 --quality delivery -o ../../dist/epicradle-intro-4k.mp4",
+    "encode:web": "ffmpeg -i ../../dist/epicradle-intro-4k.mp4 -vf fps=30,scale=1920:1080:flags=lanczos -c:v libx264 -preset slow -threads 10 -crf 22 -pix_fmt yuv420p -c:a copy -metadata title=epiCradle -movflags +faststart ../epicradle-intro.mp4"
+  }
+}

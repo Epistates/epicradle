@@ -1,0 +1,255 @@
+<template>
+  <style>
+    #reel-scene { background: radial-gradient(ellipse at center, #0d3031 0%, #07151c 52%, #070d13 86%); }
+    #reel-stage { perspective: 1400px; }
+    #reel-black { background: black; opacity: 0; }
+    .reel-entry {
+      position: absolute; top: 446px; width: 100%; height: 188px;
+      display: flex; align-items: center; justify-content: center; gap: 44px;
+      font-size: 152px; font-weight: 700; letter-spacing: -.068em;
+    }
+    .reel-entry svg { width: 131px; height: 131px; color: var(--mint); }
+    .reel-hint { position: absolute; top: 216px; font-size: 50px; color: var(--mint); }
+    .reel-edge { position: absolute; width: 84px; height: 1080px; top: 0; overflow: hidden; }
+    .reel-edge:first-of-type { left: 0; }
+    .reel-edge:last-of-type { right: 0; transform: scaleX(-1); }
+    .reel-ruler {
+      position: absolute; top: -144px; height: 1368px; width: 100%;
+      background: repeating-linear-gradient(#82dfc263 0 3px, transparent 3px 24px) left / 30px 100% no-repeat,
+        repeating-linear-gradient(#72dcb58a 0 3px, transparent 3px 120px) left / 54px 100% no-repeat;
+    }
+    .reel-edge::after { content: ""; position: absolute; top: 536px; left: 0; width: 78px; height: 8px; background: var(--mint); }
+  </style>
+  <section id="reel-scene" class="scene" data-composition-id="reel" data-width="1920" data-height="1080">
+    <div class="reel-edge"><div class="reel-ruler" data-layout-allow-overflow></div></div>
+    <div class="full" id="reel-stage" data-layout-allow-overflow>
+      <div class="reel-entry" data-frames="60">
+        <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4H45V44H3Z M3 15H45M16 15V44 M8 10H10M15 10H17"/></svg>
+        <span>Web dashboard</span>
+        <span class="mono reel-hint">$ epicradle web</span>
+      </div>
+      <div class="reel-entry" data-frames="45">
+        <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 11L3 24L16 37 M32 11L45 24L32 37 M28 5L20 43"/></svg>
+        <span>Editor integration</span>
+        <span class="mono reel-hint">$ epicradle acp</span>
+      </div>
+      <div class="reel-entry" data-frames="33">
+        <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7Q14 4 24 11Q34 4 44 7V40Q34 37 24 44Q14 37 4 40ZM24 11V44"/></svg>
+        <span>Agent Skills</span>
+        <span class="mono reel-hint">/skill</span>
+      </div>
+      <div class="reel-entry" data-frames="24">
+        <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 8L17 3L31 9L46 4V40L31 45L17 39L2 44ZM17 3V39 M31 9V45"/></svg>
+        <span>Code maps</span>
+        <span class="mono reel-hint">/map</span>
+      </div>
+      <div class="reel-entry" data-frames="18">
+        <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 5V16M35 5V16M7 16H41V20Q41 36 24 36Q7 36 7 20ZM24 36V45"/></svg>
+        <span>MCP tools</span>
+      </div>
+      <div class="reel-entry" data-frames="12">
+        <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4H41V44H7Z M15 15H33 M15 24H32 M15 33H24"/></svg>
+        <span>Plan mode</span>
+      </div>
+      <div class="reel-entry" data-frames="11">
+        <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 10C8 1 40 1 40 10V38C40 47 8 47 8 38ZM8 10C8 19 40 19 40 10M8 24C8 33 40 33 40 24"/></svg>
+        <span>Project memory</span>
+      </div>
+      <div class="reel-entry" data-frames="10">
+        <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 43V12M12 34C12 18 36 34 36 13 M7 8a5 5 0 1 0 10 0a5 5 0 1 0 -10 0 M31 8a5 5 0 1 0 10 0a5 5 0 1 0 -10 0"/></svg>
+        <span>Session forks</span>
+      </div>
+      <div class="reel-entry" data-frames="9">
+        <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5H32V13M3 5V40H18M10 14H20M10 22H15M39 27a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM36 34L45 43"/></svg>
+        <span>Session search</span>
+      </div>
+      <div class="reel-entry" data-frames="8">
+        <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 4H30V16H18ZM5 32H17V44H5ZM31 32H43V44H31Z M24 16V24M11 32V24H37V32"/></svg>
+        <span>Git worktrees</span>
+      </div>
+      <div class="reel-entry" data-frames="7">
+        <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 13H19M11 5V21M29 36H45M5 43L43 5"/></svg>
+        <span>Git diffs</span>
+      </div>
+      <div class="reel-entry" data-frames="6">
+        <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11L9 16L18 5M23 12H44 M4 33L9 38L18 27M23 34H44"/></svg>
+        <span>Checklists</span>
+      </div>
+      <div class="reel-entry" data-frames="5">
+        <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20a16 16 0 1 0 32 0a16 16 0 1 0 -32 0 M32 32L44 44"/></svg>
+        <span>Code search</span>
+      </div>
+      <div class="reel-entry" data-frames="5">
+        <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 4H29V14H19ZM3 34H13V44H3ZM35 34H45V44H35ZM21 14L10 34M27 14L38 34M13 39H35"/></svg>
+        <span>Code graph</span>
+      </div>
+      <div class="reel-entry" data-frames="5">
+        <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M24 44a20 20 0 1 1 0-40 20 20 0 0 1 0 40ZM4 24H44M24 4C9 14 9 34 24 44C39 34 39 14 24 4Z"/></svg>
+        <span>Web search</span>
+      </div>
+      <div class="reel-entry" data-frames="4">
+        <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18H12L23 8V40L12 30H3Z M30 16Q38 24 30 32 M36 8Q52 24 36 40"/></svg>
+        <span>Spoken replies</span>
+      </div>
+      <div class="reel-entry" data-frames="4">
+        <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6H45V42H3ZM3 18H45M9 12H22M10 26L15 30L10 34M22 34H32"/></svg>
+        <span>Command palette</span>
+      </div>
+      <div class="reel-entry" data-frames="4">
+        <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8H43M4 18H36M4 28H22M4 38H16M29 24L44 33L29 42Z"/></svg>
+        <span>Prompt queue</span>
+      </div>
+      <div class="reel-entry" data-frames="4">
+        <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 41L10 29L35 4L44 13L19 38ZM30 9L39 18M26 42H44"/></svg>
+        <span>Drafts</span>
+      </div>
+      <div class="reel-entry" data-frames="4">
+        <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16V4H16M32 4H44V16M44 32V44H32M16 44H4V32M15 15H33V33H15Z"/></svg>
+        <span>Focus mode</span>
+      </div>
+      <div class="reel-entry" data-frames="4">
+        <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 24a20 20 0 1 1 40 0Q44 31 35 31H31Q25 31 28 39Q30 44 24 44A20 20 0 0 1 4 24 M12 23h2 M18 14h2 M29 14h2 M34 23h2"/></svg>
+        <span>Themes</span>
+      </div>
+      <div class="reel-entry" data-frames="4">
+        <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 12a7 7 0 1 0 14 0a7 7 0 1 0 -14 0 M12 43V38a12 12 0 0 1 24 0V43 M4 37V33Q4 24 11 23 M44 37V33Q44 24 37 23"/></svg>
+        <span>Crews</span>
+      </div>
+      <div class="reel-entry" data-frames="4">
+        <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5H32V25H15L6 33V25H4ZM32 16H44V36H42V44L33 36H19V31M11 15H24"/></svg>
+        <span>Worker messages</span>
+      </div>
+      <div class="reel-entry" data-frames="4">
+        <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 5H31V14H17ZM24 14V24H10V33M24 24H38V33M3 33H17V43H3ZM31 33H45V43H31Z"/></svg>
+        <span>Mermaid diagrams</span>
+      </div>
+      <div class="reel-entry" data-frames="4">
+        <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M24 4a20 20 0 1 0 20 20 M24 14a10 10 0 1 0 10 10 M24 24L44 4 M35 5L34 14L43 13"/></svg>
+        <span>Missions</span>
+      </div>
+      <div class="reel-entry" data-frames="4">
+        <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9H44V43H4ZM4 19H44M14 4V14M34 4V14M12 28H18M26 28H32M12 35H18"/></svg>
+        <span>Schedules</span>
+      </div>
+      <div class="reel-entry" data-frames="4">
+        <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 16L10 28Q4 40 17 42H31 M32 17L39 28Q45 40 32 42 M10 28L19 10Q24 0 29 10L34 20 M19 28a5 5 0 1 0 10 0a5 5 0 1 0 -10 0"/></svg>
+        <span>Webhooks</span>
+      </div>
+      <div class="reel-entry" data-frames="4">
+        <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 25L11 7H37L45 25V41H3ZM3 25H16L19 31H29L32 25H45"/></svg>
+        <span>Approval inbox</span>
+      </div>
+      <div class="reel-entry" data-frames="4">
+        <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M24 3L41 10V23Q41 36 24 45Q7 36 7 23V10ZM16 23L22 29L33 17"/></svg>
+        <span>Sandboxing</span>
+      </div>
+      <div class="reel-entry" data-frames="4">
+        <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 24Q24 -8 45 24Q24 56 3 24Z M17 24a7 7 0 1 0 14 0a7 7 0 1 0 -14 0"/></svg>
+        <span>Context X-Ray</span>
+      </div>
+      <div class="reel-entry" data-frames="4">
+        <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 38V11M14 38V26M24 38V17M34 38V30M44 38V7"/></svg>
+        <span>Usage meters</span>
+      </div>
+      <div class="reel-entry" data-frames="4">
+        <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7H23V15H4ZM12 20H36V28H12ZM23 33H44V41H23ZM7 15V24H12M17 28V37H23"/></svg>
+        <span>OpenTelemetry</span>
+      </div>
+      <div class="reel-entry" data-frames="4">
+        <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6H44V42H4ZM11 16L19 24L11 32M24 32H36"/></svg>
+        <span>Shell scripting</span>
+      </div>
+      <div class="reel-entry" data-frames="4">
+        <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5L42 24L9 43Z"/></svg>
+        <span>Task runner</span>
+      </div>
+      <div class="reel-entry" data-frames="4">
+        <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 13a20 20 0 1 1 -2 18M6 3V15H18M24 12V25L33 30"/></svg>
+        <span>Tool history</span>
+      </div>
+      <div class="reel-entry" data-frames="4">
+        <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15H43L32 4 M44 33H5L16 44"/></svg>
+        <span>Handoffs</span>
+      </div>
+    </div>
+    <div class="reel-edge"><div class="reel-ruler" data-layout-allow-overflow></div></div>
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+      <filter id="reel-motion" color-interpolation-filters="sRGB">
+        <feGaussianBlur id="reel-blur" stdDeviation="0 0"/>
+      </filter>
+    </svg>
+    <span class="full" id="reel-black"></span>
+  </section>
+  <script>
+    const tl = gsap.timeline({paused: true});
+    const rows = [...document.querySelectorAll(".reel-entry")];
+    const hints = rows.map(row => row.querySelector(".reel-hint"));
+    const rulers = document.querySelectorAll(".reel-ruler");
+    const lengths = rows.map(row => Number(row.dataset.frames));
+    const stage = document.querySelector("#reel-stage");
+    const blur = document.querySelector("#reel-blur");
+    // Frame counts use the 30 fps composition clock, including in the 60 fps master.
+    const firstPass = lengths.reduce((sum, n) => sum + n, 0);
+    const replay = 45;
+    const ramp = 15;
+    const hold = 15;
+    const fade = 6;
+    const blackout = firstPass + replay;
+    const total = blackout + hold;
+
+    // Keep a stable reading position. As the holds contract, the scroll takes
+    // over the whole beat and the easing approaches constant velocity.
+    function position(index, speed) {
+      // Wrap each row once. The dashboard follows Handoffs without a jump.
+      rows.forEach((row, i) => {
+        const repeat = index - i > rows.length / 2;
+        const offset = i + (repeat ? rows.length : 0) - index;
+        const distance = Math.abs(offset);
+        if (distance > 2.7) {
+          row.style.opacity = 0;
+          return;
+        }
+        const y = Math.sign(offset) * (341 * distance - 42 * distance * distance);
+        const scale = 1 / (1 + .48 * distance * distance);
+        row.style.transform = "translateY(" + y + "px) scale(" + scale + ") rotateX(" + (-offset * 17) + "deg)";
+        row.style.opacity = Math.max(0, (1 - distance / 2.7) / (1 + 1.46 * distance * distance));
+        if (hints[i]) hints[i].style.opacity = repeat ? 0 : Math.max(0, 1 - distance * 3.5);
+      });
+      stage.style.filter = speed > 0 ? "url(#reel-motion)" : "none";
+      blur.setAttribute("stdDeviation", "0 " + (speed * 13));
+      rulers.forEach(ruler => { ruler.style.transform = "translateY(" + (-120 * (index % 1)) + "px)"; });
+    }
+    // Derive every frame directly from time, including backward seeks and
+    // independent render workers starting in the middle of the fast pass.
+    function rowAt(frame) {
+      for (let i = 0; i < lengths.length; i++) {
+        const length = lengths[i];
+        if (frame < length) {
+          const p = Math.max(0, 1 - (length - frame) / Math.min(13, length));
+          const smooth = p * p * (3 - 2 * p);
+          return i + p + (smooth - p) * Math.min(1, (length - 4) / 6);
+        }
+        frame -= length;
+      }
+      // Match the outgoing speed and accelerate for half a second. Integrating
+      // this ramp makes the repeat exactly one lap, even if the list changes.
+      const start = 1 / lengths.at(-1);
+      const peak = (rows.length - start * ramp / 2) / (replay - ramp / 2);
+      const t = Math.min(frame, ramp);
+      return rows.length + start * t + (peak - start) * t * t / (2 * ramp) + peak * (frame - t);
+    }
+    const playhead = {
+      get frame() { return 0; },
+      set frame(value) {
+        const speed = Math.min(1, Math.max(0, (value - firstPass) / ramp));
+        position(rowAt(Math.min(value, blackout)), speed);
+      }
+    };
+    position(0, 0);
+    tl.fromTo(playhead, {frame: 0}, {frame: total, duration: total / 30, ease: "none"}, 0);
+    tl.fromTo("#reel-stage", {scale: .82}, {scale: 1, duration: .38, ease: "expo.out"}, 0);
+    tl.to("#reel-stage", {scale: 1.14, duration: 3.6, ease: "power1.in"}, blackout / 30 - 3.6);
+    tl.to("#reel-black", {opacity: 1, duration: fade / 30, ease: "power1.in"}, (blackout - fade) / 30);
+    window.__timelines["reel"] = tl;
+  </script>
+</template>

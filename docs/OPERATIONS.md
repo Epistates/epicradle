@@ -9,6 +9,12 @@ Before deployment, verify [native isolation](SANDBOX.md#check-native-isolation) 
 3. Before tagging, restrict the GitHub `macos-release` environment to approved release tags and configure the six Apple secrets listed in the signing step. Verify that the workflow can write release drafts. The tag must match the workspace version prefixed with `v`, such as `v0.1.0`.
 4. On a matching tag push, verification, minimum-toolchain, audit and voice jobs must pass before packaging, signing and notarization begin. Once the workflow succeeds, review the draft notes and confirm the draft contains a tarball and matching SHA-256 file for each target in the [archive table](../README.md#binary-archives). Publish the reviewed draft manually. Avoid uploading files from an old local `dist/` directory. Only the four verified CI archive pairs belong in the draft. GitHub supplies the source archive for the tag.
 
+### Recover macOS signing for an existing release
+
+If a release already exists and its macOS binaries are missing, use the **Notarize a verified macOS build** workflow on `main`. Supply the existing tag and the numeric ID of a successful push to `main` that built the same commit. The original Actions artifacts must still be available. The workflow checks the commit and archive checksums, signs the original executables, requires Apple acceptance and probes the repackaged binaries. It leaves the public release unchanged.
+
+Download the resulting artifacts, verify the checksums and run `codesign --verify --strict --check-notarization` on each extracted executable on macOS. Attach only the missing archives and checksums to the existing release and update the platform notes. Keep the tag fixed.
+
 ## Moving from a pre-release Cradle build
 
 The executable and Cargo package are now `epicradle`. The default data directory is `~/.epicradle`, project files live under `.epicradle/`, and environment variables use `EPICRADLE_`. There is no automatic import. Other tools also use the old command and directory names.

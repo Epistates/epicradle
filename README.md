@@ -19,20 +19,20 @@ Follow a dark mode request from voice input to a reviewed edit. See how to switc
 
 ## Install
 
-**Using a release?** Follow the [binary installation steps](#binary-archives) for macOS or Linux. The CLI and dashboard are included. You can skip the Rust and Node.js toolchains.
+**Download a binary.** Choose your platform on the [releases page](https://github.com/Epistates/epicradle/releases/latest) and follow the [verification and installation steps](#binary-archives). The CLI and dashboard are included. You can skip the Rust and Node.js toolchains.
 
-**Building from source?** Clone the repository, open the checkout, and install Rust 1.101 or later, Git and a C/C++ toolchain.
+**Install with Cargo.** To build [epiCradle from crates.io](https://crates.io/crates/epicradle), install Rust 1.101 or later, Git and a C/C++ toolchain.
 
 - **macOS** — Install the Xcode command line tools. epiCradle uses Seatbelt for command isolation.
 - **Debian or Ubuntu** — Install `build-essential`, `cmake`, `pkg-config`, `libdbus-1-dev` and `bubblewrap`. A running Secret Service is required for keyring storage.
 - **Windows** — Try Linux under WSL2 and check sandbox support inside the distribution. Native Windows builds are unavailable.
 
 ```sh
-cargo install --locked --path crates/epicradle
+cargo install epicradle --locked
 epicradle --version
 ```
 
-Cargo installs into `$CARGO_HOME/bin` (usually `~/.cargo/bin`). See [other build options](#build-from-source) for Just and local voice support.
+Cargo installs into `$CARGO_HOME/bin` (usually `~/.cargo/bin`). To install from a checkout, run `cargo install --locked --path crates/epicradle` at the repository root. See [other build options](#build-from-source) for Just and local voice support.
 
 ## First session
 

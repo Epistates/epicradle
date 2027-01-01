@@ -729,7 +729,8 @@ mod tests {
     }
     #[tokio::test]
     async fn shared_worker_streams_both_directions_and_pins_until_disconnect() {
-        let dir = tempfile::tempdir_in("/private/tmp").unwrap();
+        // Keep the Unix socket path short even when the host sets a long TMPDIR.
+        let dir = tempfile::tempdir_in("/tmp").unwrap();
         private_dir(dir.path()).unwrap();
         let listener = UnixListener::bind(socket(dir.path())).unwrap();
         let mut engines = Engines::default();

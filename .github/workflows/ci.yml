@@ -168,12 +168,16 @@ jobs:
       - name: Check release tag and license texts before signing
         if: github.ref_type == 'tag'
         run: python3 scripts/package.py --check-notices
+      - name: Import Developer ID certificate
+        if: runner.os == 'macOS' && github.event_name == 'push' && github.ref_type == 'tag'
+        uses: Apple-Actions/import-codesign-certs@288b8ec97b82c66b6f2a6baaf7acc8dfbcbe331c # v7.2.0
+        with:
+          p12-file-base64: ${{ secrets.APPLE_CERTIFICATE_BASE64 }}
+          p12-password: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
       - name: Sign and notarize the macOS release
         if: runner.os == 'macOS' && github.event_name == 'push' && github.ref_type == 'tag'
         timeout-minutes: 40
         env:
-          APPLE_CERTIFICATE_BASE64: ${{ secrets.APPLE_CERTIFICATE_BASE64 }}
-          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
           APPLE_DEVELOPER_ID: ${{ secrets.APPLE_DEVELOPER_ID }}
           APPLE_ID: ${{ secrets.APPLE_ID }}
           APPLE_ID_PASSWORD: ${{ secrets.APPLE_ID_PASSWORD }}

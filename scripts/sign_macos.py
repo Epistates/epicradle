@@ -1,10 +1,8 @@
 """Sign a release CLI on an isolated macOS runner, then submit it to Apple."""
-import base64
 import json
 import os
 from pathlib import Path
 import re
-import secrets
 import subprocess
 import sys
 import tempfile
@@ -14,13 +12,14 @@ def run(*args):
     # Never include command arguments (which can contain passwords) in errors.
     result = subprocess.run(args, capture_output=True, text=True)
     if result.returncode:
+        if args[0] == "codesign":
+            sys.stderr.buffer.write(result.stderr)
         raise SystemExit(f"{Path(args[0]).name} {args[1]} failed (exit {result.returncode})")
     return result.stdout
 
 
 def main():
-    names = ("APPLE_CERTIFICATE_BASE64", "APPLE_CERTIFICATE_PASSWORD",
-             "APPLE_DEVELOPER_ID", "APPLE_ID", "APPLE_ID_PASSWORD", "APPLE_TEAM_ID")
+    names = ("APPLE_DEVELOPER_ID", "APPLE_ID", "APPLE_ID_PASSWORD", "APPLE_TEAM_ID")
     config = {name: os.environ.pop(name, "") for name in names}
     missing = [name for name in names if not config[name]]
     if missing:
@@ -30,23 +29,9 @@ def main():
         raise SystemExit("Invalid Apple team ID")
     exe = Path("target/release/epicradle").resolve(strict=True)
     with tempfile.TemporaryDirectory(dir=os.environ["RUNNER_TEMP"]) as tmp:
-        keychain = Path(tmp) / "release.keychain-db"
-        cert = Path(tmp) / "certificate.p12"
-        password = secrets.token_hex(32)
-        run("security", "create-keychain", "-p", password, keychain)
-        try:
-            run("security", "unlock-keychain", "-p", password, keychain)
-            cert.write_bytes(base64.b64decode(config["APPLE_CERTIFICATE_BASE64"]))
-            run("security", "import", cert, "-k", keychain, "-P",
-                config["APPLE_CERTIFICATE_PASSWORD"], "-T", "/usr/bin/codesign")
-            cert.unlink()
-            run("security", "set-key-partition-list", "-S", "apple-tool:,apple:,codesign:",
-                "-s", "-k", password, keychain)
-            run("codesign", "--force", "--keychain", keychain, "--sign",
-                config["APPLE_DEVELOPER_ID"], "--identifier", "dev.epicradle.cli",
-                "--options", "runtime", "--timestamp", exe)
-        finally:
-            run("security", "delete-keychain", keychain)
+        # The pinned Apple action imports the identity into the runner's search list.
+        run("codesign", "--force", "--sign", config["APPLE_DEVELOPER_ID"],
+            "--identifier", "dev.epicradle.cli", "--options", "runtime", "--timestamp", exe)
 
         # Require a Developer ID Application certificate from the expected team.
         requirement = ('anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] '

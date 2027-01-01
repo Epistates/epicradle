@@ -4,6 +4,7 @@ version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
+repository.workspace = true
 description = "epiCradle as an MCP server: an external agent controls epiCradle through the same policy, approval and taint gates as the in-process model."
 
 [lints]

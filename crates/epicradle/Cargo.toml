@@ -5,6 +5,9 @@ version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
+repository.workspace = true
+keywords = ["cli", "ai", "coding-assistant", "llm", "tui"]
+categories = ["command-line-utilities", "development-tools"]
 
 [[bin]]
 name = "epicradle"
